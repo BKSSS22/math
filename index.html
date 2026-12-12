@@ -444,7 +444,7 @@ let CFG={teacherEmail:'',firebase:{}};
 try{CFG=(await import('./config.js')).default||CFG}catch(e){}
 const LIVE=!!(CFG.firebase&&CFG.firebase.apiKey&&!/여기|PASTE/.test(CFG.firebase.apiKey));
 /* 새 기능을 만들면 여기에 한 줄 추가 */
-const FEATURES=[{id:'cards',name:'암기카드'},{id:'tan',name:'접선'},{id:'ext',name:'최대최소'},{id:'int',name:'구간적분'},{id:'cross',name:'교점 개수'},{id:'area2',name:'두 그래프 적분'}];
+const FEATURES=[{id:'cards',name:'암기카드'},{id:'tan',name:'접선'},{id:'cross',name:'교점 개수'},{id:'ext',name:'최대최소'},{id:'int',name:'구간적분'},{id:'area2',name:'두 그래프 적분'}];
 const GRAPHS=['tan','ext','int','cross','area2'];
 /* 예전 '구간 그래프' 허용은 세 그래프 칸 모두 허용으로 봐요 */
 const hasFeat=(fe,id)=>fe&&(fe[id]!=null?!!fe[id]:GRAPHS.includes(id)&&!!fe.graph);
@@ -525,7 +525,7 @@ addEventListener('hashchange',route);
 function showGate(msg){$('#gate').hidden=false;$('#top').hidden=true;$('#main').hidden=true;$('#gerr').textContent=msg||''}
 function enterApp(role,student){
   ROLE=role;ME=student||null;
-  ALLOWED=role==='teacher'?['cards','tan','ext','int','cross','area2','admin']:FEATURES.filter(f=>hasFeat(student.features,f.id)).map(f=>f.id);
+  ALLOWED=role==='teacher'?['cards','tan','cross','ext','int','area2','admin']:FEATURES.filter(f=>hasFeat(student.features,f.id)).map(f=>f.id);
   if(!ALLOWED.length){ROLE=null;LSx.del('mc.code');showGate('아직 허용된 기능이 없어요. 선생님께 말씀드려 주세요.');return}
   $('#gate').hidden=true;$('#top').hidden=false;$('#main').hidden=false;
   $('#who').textContent=role==='teacher'?'관리자':`${student.name} · ${fmtDate(student.expires)}까지`;
@@ -1011,6 +1011,17 @@ function resize(){
   cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);draw();
 }
 const ro=new ResizeObserver(resize);ro.observe($('#fig'));
+/* 그래프 위에서 손가락·펜을 움직일 때 페이지가 스크롤되지 않게 */
+for(const ev of['touchstart','touchmove']) cv.addEventListener(ev,e=>{if(e.cancelable) e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(ptrs.size&&e.cancelable) e.preventDefault()},{passive:false});
+/* 그래프 칸 높이: 화면 너비가 바뀔 때(가로·세로 전환)만 다시 계산하고, 스크롤로 주소창이 숨거나 나타나도 그대로 */
+let figW=0;
+function fixFig(force){
+  const w=innerWidth;if(!force&&w===figW) return;figW=w;
+  const h=innerHeight,fh=w>900?Math.min(738,Math.max(342,(h-140)*.9)):Math.min(558,Math.max(288,h*.52));
+  $('#fig').style.height=Math.round(fh)+'px';
+}
+fixFig(true);addEventListener('resize',()=>fixFig());addEventListener('orientationchange',()=>setTimeout(()=>fixFig(true),300));
 let queued=false;const req=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
 
 function curve(a,b,color,w,fn=f){
@@ -1172,12 +1183,29 @@ function drawAxes(C,ay,sx,sy){
 const MULTI=['cross','area2'];
 const CCOL=['','#0e9f6e','#9333ea','#d97706','#0891b2','#be185d'],CNAMES=['f','g','h','p','q','r'];
 const isMulti=()=>MULTI.includes(G.mode);
-function newCurve(pre){const c={pre,fn:null,src:'',ox:0,oy:0};if(pre.id==='expr'){c.src=$('#fx').value;try{c.fn=compile(c.src)}catch(e){}}return c}
+function newCurve(pre){const c={pre,fn:null,src:'',ox:0,oy:0,hd:pre.id==='hand'?{a:new Float64Array(N).fill(NaN),x0:0,x1:1,has:false}:null};if(pre.id==='expr'){c.src=$('#fx').value;try{c.fn=compile(c.src)}catch(e){}}return c}
 function evalC(c,x){
   if(!c) return 0;
-  try{const y=c.pre.id==='expr'?(c.fn?c.fn(x-c.ox):NaN):c.pre.f?c.pre.f(x-c.ox):NaN;return Number.isFinite(y)?y+c.oy-G.c:NaN}catch(e){return NaN}
+  try{const y=c.pre.id==='expr'?(c.fn?c.fn(x-c.ox):NaN):c.pre.id==='hand'?handAt(c.hd,x-c.ox):c.pre.f?c.pre.f(x-c.ox):NaN;return Number.isFinite(y)?y+c.oy-G.c:NaN}catch(e){return NaN}
 }
 const ccol=(i,C)=>i===0?C.ink:CCOL[i];
+function handAt(h,x){
+  if(!h||!h.has) return NaN;
+  const u=(x-h.x0)/(h.x1-h.x0)*(N-1); if(u<0||u>N-1) return NaN;
+  const i=Math.floor(u),j=Math.min(N-1,i+1),r=u-i,A=h.a[i],B=h.a[j];
+  if(A===A&&B===B) return A+(B-A)*r;
+  return A===A&&r<.5?A:B===B&&r>=.5?B:NaN;
+}
+function paintH(h,xa,ya,xb,yb){
+  let ia=(xa-h.x0)/(h.x1-h.x0)*(N-1),ib=(xb-h.x0)/(h.x1-h.x0)*(N-1);
+  if(ia>ib){[ia,ib]=[ib,ia];[ya,yb]=[yb,ya]}
+  const i0=Math.max(0,Math.ceil(ia)),i1=Math.min(N-1,Math.floor(ib));
+  if(i0>i1){const k=Math.round(ib);if(k>=0&&k<N) h.a[k]=yb}
+  for(let i=i0;i<=i1;i++) h.a[i]=ib===ia?yb:ya+(yb-ya)*(i-ia)/(ib-ia);
+  h.has=true;
+}
+const selHand=()=>{const c=G.list[G.sel];return isMulti()&&c&&c.pre.id==='hand'?c:null};
+const copyList=l=>l.map(c=>({...c,hd:c.hd?{...c.hd,a:c.hd.a.slice()}:null}));
 function pairRoots(c1,c2){
   const sp=G.v.x1-G.v.x0,sc=G.v.y1-G.v.y0;
   return rootsOf(x=>evalC(c1,x)-evalC(c2,x),G.v.x0-sp,G.v.x1+sp,2500,sc*2e-5).filter(r=>Number.isFinite(evalC(c1,r)));
@@ -1261,7 +1289,10 @@ function renderMList(){
 }
 function syncExprBox(){
   if(!isMulti()) return;
-  const c=G.list[G.sel];$('#handbox').hidden=true;
+  const c=G.list[G.sel],hd=!!(c&&c.pre.id==='hand');
+  $('#handbox').hidden=!hd;$('#toolseg [data-t=draw]').hidden=!hd;
+  if(hd&&G.tool!=='draw'&&!(c.hd&&c.hd.has)) setTool('draw');
+  if(!hd&&G.tool==='draw') setTool('act');
   $('#exprbox').hidden=!c||c.pre.id!=='expr';
   if(c&&c.pre.id==='expr') $('#fx').value=c.src;
 }
@@ -1415,7 +1446,7 @@ function buildGallery(){
     const h=document.createElement('h4');h.textContent=g;body.append(h);
     const grid=document.createElement('div');grid.className='ggrid';
     const cur=galTarget==='chg'?(G.list[G.sel]||{}).pre:galTarget==='add'?null:G.pre;
-    for(const p of PRESETS.filter(q=>q.g===g&&!(galTarget!=='main'&&q.id==='hand'))){
+    for(const p of PRESETS.filter(q=>q.g===g)){
       const b=document.createElement('button');b.type='button';b.className='gcard2'+(p===cur?' on':'');b.dataset.id=p.id;
       b.innerHTML=`<svg viewBox="0 0 120 70" preserveAspectRatio="none">${thumbSVG(p)}</svg>`;
       const s=document.createElement('span');s.textContent=p.name;b.append(s);grid.append(b);
@@ -1450,8 +1481,8 @@ $('#galbody').addEventListener('click',e=>{
   const b=e.target.closest('.gcard2');if(!b) return;
   const p=PRESETS.find(q=>q.id===b.dataset.id);
   if(p&&galTarget==='main') setPreset(p);
-  else if(p&&galTarget==='add'){pushUndo();G.list.push(newCurve(p));G.sel=G.list.length-1;renderMList();req()}
-  else if(p&&galTarget==='chg'&&G.list[G.sel]){pushUndo();G.list[G.sel]=newCurve(p);renderMList();req()}
+  else if(p&&galTarget==='add'){pushUndo();G.list.push(newCurve(p));G.sel=G.list.length-1;renderMList();if(p.id==='hand') setTool('draw');req()}
+  else if(p&&galTarget==='chg'&&G.list[G.sel]){pushUndo();G.list[G.sel]=newCurve(p);renderMList();if(p.id==='hand') setTool('draw');req()}
   $('#gal').hidden=true;
 });
 
@@ -1479,7 +1510,7 @@ function hint(){
   $('#ghint').textContent=a+' · 두 손가락으로 확대·축소'+(G.pre.id==='hand'&&G.pen&&G.tool!=='draw'?' · 펜은 그리기':'');
 }
 function setTool(t){
-  if(t==='draw'&&G.pre.id!=='hand') t='act';
+  if(t==='draw'&&!(isMulti()?selHand():G.pre.id==='hand')) t='act';
   G.tool=t;for(const b of $('#toolseg').children) b.classList.toggle('on',b.dataset.t===t);hint();
 }
 function setMode(m){
@@ -1494,7 +1525,7 @@ function setMode(m){
   $('#fnpick').hidden=mu;$('#mbox').hidden=!mu;
   $('#crossbox').hidden=m!=='cross';$('#a2box').hidden=m!=='area2';
   $('#toolseg [data-t=graph]').hidden=mu;if(mu&&G.tool==='graph') setTool('act');
-  if(mu){initMulti();renderMList();$('#toolseg [data-t=draw]').hidden=true;if(G.tool==='draw') setTool('act')}
+  if(mu){initMulti();renderMList()}
   else{$('#exprbox').hidden=G.pre.id!=='expr';$('#handbox').hidden=G.pre.id!=='hand';$('#toolseg [data-t=draw]').hidden=G.pre.id!=='hand';if(G.pre.id==='expr') $('#fx').value=G.fnSrc||$('#fx').value}
   ivUI();syncSlider();
   $('#actbtn').textContent=actName();
@@ -1575,7 +1606,7 @@ $('#zin').onclick=()=>{pushUndo();zoomAt(W/2,H/2,1/1.3)};
 $('#zout').onclick=()=>{pushUndo();zoomAt(W/2,H/2,1.3)};
 $('#zreset').onclick=()=>{pushUndo();const[x0,x1,y0,y1]=G.pre.v;G.v={x0,x1,y0,y1};syncSlider()};
 const UNDO=[];
-const snapshot=()=>({HD:hasHand?HD.slice():null,hasHand,hx0,hx1,ox:G.ox,oy:G.oy,c:G.c,t:G.t,p:G.p,qx:G.qx,qv:G.qv,v:{...G.v},list:G.list.map(c=>({...c})),sel:G.sel});
+const snapshot=()=>({HD:hasHand?HD.slice():null,hasHand,hx0,hx1,ox:G.ox,oy:G.oy,c:G.c,t:G.t,p:G.p,qx:G.qx,qv:G.qv,v:{...G.v},list:copyList(G.list),sel:G.sel});
 function pushUndo(s){
   UNDO.push(s||snapshot());
   if(UNDO.length>40) UNDO.shift();
@@ -1583,7 +1614,7 @@ function pushUndo(s){
 function undo(){
   const s=UNDO.pop();if(!s) return;
   if(s.HD) HD.set(s.HD);else HD.fill(NaN);
-  hasHand=s.hasHand;hx0=s.hx0;hx1=s.hx1;G.ox=s.ox;G.oy=s.oy;G.c=s.c;G.p=s.p;G.qx=s.qx;G.qv=s.qv;G.v=s.v;G.t=s.t;G.list=s.list.map(c=>({...c}));G.sel=Math.min(s.sel,G.list.length-1);if(isMulti()) renderMList();
+  hasHand=s.hasHand;hx0=s.hx0;hx1=s.hx1;G.ox=s.ox;G.oy=s.oy;G.c=s.c;G.p=s.p;G.qx=s.qx;G.qv=s.qv;G.v=s.v;G.t=s.t;G.list=copyList(s.list);G.sel=Math.min(s.sel,G.list.length-1);if(isMulti()) renderMList();
   stopPlay();syncSlider();resetTrace();
 }
 $('#zundo').onclick=undo;
@@ -1615,7 +1646,8 @@ cv.addEventListener('pointerdown',e=>{
   }
   const snap=snapshot();
   const x=IX(px),y=IY(py);let act=G.tool;
-  if(G.pre.id==='hand'&&G.pen&&e.pointerType==='pen') act='draw';
+  if(isMulti()?(selHand()&&G.pen&&e.pointerType==='pen'):(G.pre.id==='hand'&&G.pen&&e.pointerType==='pen')) act='draw';
+  if(act==='draw'&&isMulti()) act=selHand()?'mdraw':'mv';
   if(act==='act'&&isMulti()){
     act='mv';let bi=G.sel,bd=40;
     G.list.forEach((c,i)=>{const d=Math.abs(SY(evalC(c,x))-py);if(d<bd){bd=d;bi=i}});
@@ -1626,7 +1658,8 @@ cv.addEventListener('pointerdown',e=>{
   if(act==='draw'&&G.pre.id!=='hand') act='move';
   const cs=G.list[G.sel]||{ox:0,oy:0};
   drag={act,px,py,x,y,t0:G.t,ox:G.ox,oy:G.oy,c:G.c,v:{...G.v},snap,pushed:false,cox:cs.ox,coy:cs.oy};
-  if(act==='draw'||act==='tan'||act==='q'){pushUndo(snap);drag.pushed=true}
+  if(act==='draw'||act==='mdraw'||act==='tan'||act==='q'){pushUndo(snap);drag.pushed=true}
+  if(act==='mdraw'){const c=selHand();if(!c.hd.has){c.hd.x0=G.v.x0-c.ox;c.hd.x1=G.v.x1-c.ox}paintH(c.hd,x-c.ox,y-c.oy,x-c.ox,y-c.oy)}
   if(act==='q'){G.qx=x;G.qv=y-G.c}
   if(act==='draw'){if(!hasHand){hx0=G.v.x0-G.ox;hx1=G.v.x1-G.ox}paint(x-G.ox,y-G.oy,x-G.ox,y-G.oy);TR.clear()}
   if(act==='tan') G.p=x;
@@ -1648,6 +1681,7 @@ cv.addEventListener('pointermove',e=>{
   for(const ev of(evs.length?evs:[e])){
     const[qx,qy]=local(ev),x=IX(qx),y=IY(qy);
     if(drag.act==='draw'){paint(drag.x-G.ox,drag.y-G.oy,x-G.ox,y-G.oy);drag.x=x;drag.y=y}
+    else if(drag.act==='mdraw'){const c=selHand();if(c) paintH(c.hd,drag.x-c.ox,drag.y-c.oy,x-c.ox,y-c.oy);drag.x=x;drag.y=y}
     else if(drag.act==='move') setT(drag.t0+x-drag.x);
     else if(drag.act==='tan') G.p=Math.min(G.v.x1,Math.max(G.v.x0,x));
     else if(drag.act==='q'){G.qx=x;G.qv=y-G.c}
@@ -1678,7 +1712,7 @@ $('#tfull').onclick=()=>{
   const[lo,hi]=tRange();addTrace(lo,hi);req();
 };
 $('#tclear').onclick=resetTrace;
-$('#clearhand').onclick=()=>{pushUndo();HD.fill(NaN);hasHand=false;resetTrace()};
+$('#clearhand').onclick=()=>{pushUndo();const c=selHand();if(c){c.hd.a.fill(NaN);c.hd.has=false;req();return}HD.fill(NaN);hasHand=false;resetTrace()};
 $('#fx').addEventListener('input',e=>{
   if(isMulti()){const c=G.list[G.sel];if(c&&c.pre.id==='expr'){c.src=e.target.value;try{c.fn=compile(c.src);$('#fxerr').textContent=''}catch(err){$('#fxerr').textContent=err.message}}req();return}
   G.fnSrc=e.target.value;
