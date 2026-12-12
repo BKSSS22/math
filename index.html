@@ -85,7 +85,7 @@ button{cursor:pointer;touch-action:manipulation}
 .q.empty{font-size:20px;color:var(--ink2);font-weight:400}
 .back{transform:rotateY(180deg);gap:8px}
 #verdict{font-size:clamp(40px,6vw,72px);font-weight:700;line-height:1}
-#verdict.ok{color:var(--ok)}#verdict.no{color:var(--acc)}
+#verdict.ok{color:var(--ok)}#verdict.no{color:var(--acc)}#verdict.pass{color:var(--ink2)}
 #atext{font-size:clamp(24px,3vw,36px);font-weight:700}
 #yours{color:var(--ink2);font-size:18px}
 #qsmall{color:var(--ink2);font-size:16px;margin-top:10px;white-space:pre-wrap;max-width:46ch}
@@ -96,6 +96,7 @@ button{cursor:pointer;touch-action:manipulation}
 .pad button{height:clamp(62px,10vh,92px);border-radius:16px;border:1px solid var(--line);background:var(--bg2);font-size:clamp(24px,3vw,32px);font-weight:500;font-variant-numeric:tabular-nums}
 .pad button:active{transform:scale(.97);background:var(--line)}
 .pad .fn{font-size:18px;color:var(--ink2)}
+.pad .pass{background:light-dark(#16a34a,#22c55e);border:2px solid light-dark(#16a34a,#22c55e);color:#fff;font-size:20px;font-weight:700;letter-spacing:.04em}
 .pad .ok{background:var(--acc);border-color:var(--acc);color:#fff;font-size:22px;font-weight:700}
 .padnote{font-size:13px;color:var(--ink2);margin:10px 2px 0}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}}
@@ -167,7 +168,7 @@ button{cursor:pointer;touch-action:manipulation}
       <div class="ansbox"><span class="lab">내 답</span><output id="ans">&nbsp;</output></div>
       <div class="pad" id="pad">
         <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bs" class="fn" aria-label="한 글자 지우기">⌫</button>
-        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="/">/</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="pass" class="pass" id="passkey">PASS</button>
         <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-">−</button>
         <button data-k="0">0</button><button data-k=".">.</button><button data-k="c" class="fn">지움</button><button data-k="ok" class="ok" id="okkey">확인</button>
       </div>
@@ -223,87 +224,116 @@ button{cursor:pointer;touch-action:manipulation}
 </section>
 
 <style>
-.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(16px,2vw,28px);align-items:start}
+.gwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(16px,2vw,28px);align-items:start;-webkit-user-select:none;user-select:none}
+.gwrap input{-webkit-user-select:text;user-select:text}
 .fig{position:relative;height:clamp(380px,calc(100vh - 140px),820px);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.ghint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--ink2);background:var(--bg);padding:4px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none}
-.ctl{display:flex;flex-direction:column;gap:14px}
+.ghint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--ink2);background:var(--bg);padding:4px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 24px)}
+.gread{position:absolute;right:12px;top:10px;font-size:17px;font-weight:700;color:var(--ink);background:var(--bg);padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);pointer-events:none;font-variant-numeric:tabular-nums}
+.zoom{position:absolute;right:12px;bottom:52px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:24px;line-height:1;box-shadow:0 2px 6px rgb(0 0 0/.12)}
+.gal{position:absolute;inset:0;background:var(--bg);overflow:auto;padding:16px;z-index:2}
+.gal .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.gal h2{font-size:22px;margin:0}.gal h4{margin:14px 0 8px;font-size:15px;color:var(--ink2);font-weight:500}
+.gal .x{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:20px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gcard2{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;font-size:14px;line-height:1.3;min-height:44px}
+.gcard2 svg{width:100%;height:74px;background:var(--bg2);border-radius:9px}
+.gcard2.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.ctl{display:flex;flex-direction:column;gap:12px}
 .ctl h3{margin:6px 0 0;font-size:15px;color:var(--ink2);font-weight:500}
+.fnpick{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:14px;background:var(--bg);text-align:left;min-height:64px}
+.fnpick svg{width:76px;height:46px;flex:none;background:var(--bg2);border-radius:8px}
+.fnpick span{flex:1;display:flex;flex-direction:column}.fnpick small{color:var(--ink2);font-size:12px}.fnpick b{font-size:16px}
+.fnpick .chg{flex:none;color:var(--sup);font-weight:700;font-size:15px}
 .seg{display:flex;background:var(--bg2);padding:4px;border-radius:12px;gap:4px}
 .seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font-weight:500}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}
 .fx{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500}
 .fx input{flex:1;font-size:20px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);height:52px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{min-height:36px;padding:2px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px}
-.iv{display:flex;align-items:center;gap:6px;font-size:20px;flex-wrap:wrap}
-.iv input{width:72px;font-size:18px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;height:46px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row>span{color:var(--ink2);font-size:15px;min-width:2.6em}
+.step{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px}
+.row input{font-size:18px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;height:44px;width:84px}
+.row input.nm{width:96px;font-family:'Times New Roman',serif;font-style:italic;font-size:20px}
 .tr{display:flex;align-items:center;gap:10px}
 .tr input{flex:1;accent-color:var(--acc);height:44px}
-.tr b{font-size:22px;color:var(--acc);font-variant-numeric:tabular-nums;min-width:4.5ch}
+.tr b{font-size:20px;color:var(--acc);font-variant-numeric:tabular-nums;min-width:4.5ch}
 .playb{min-height:48px;border-radius:12px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-weight:700}
 .playb.on{background:var(--acc);color:#fff}
-.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;padding:14px 16px;background:var(--bg2);border-radius:14px;font-size:15px}
-.read dt{color:var(--ink2)}.read dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.read .big{font-size:20px;color:var(--acc)}
+.gdef{background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5}
+.gdef b{color:var(--sup)}.gdef .leg{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
 .tg{display:flex;flex-direction:column;gap:2px}
 .tg label{display:flex;align-items:center;gap:10px;min-height:40px}
 .tg input{width:22px;height:22px;accent-color:var(--sup)}
-.vw summary{cursor:pointer;color:var(--sup);font-weight:500;min-height:44px;display:flex;align-items:center}
-.vw .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.vw label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2)}
-.vw input{width:100%;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);height:44px}
-.note{font-size:13px;color:var(--ink2);margin:0}
-.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}
-.gwrap{-webkit-user-select:none;user-select:none}.gwrap input{-webkit-user-select:text;user-select:text}
-.gdef{background:var(--bg2);border-radius:14px;padding:14px 16px;font-size:17px;line-height:1.5}
-.gdef b{color:var(--sup)}.gdef .leg{display:block;font-size:13px;color:var(--ink2);margin-top:4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(340px,62vh,640px)}}
+.note{font-size:13px;color:var(--ink2);margin:0}
+@media(max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(320px,58vh,620px)}}
+@media(max-width:600px){.ghint{display:none}}
 </style>
 <section id="v-graph" class="view" hidden>
   <div class="band gwrap">
-    <div class="fig" id="fig"><canvas id="cv" aria-label="함수 그래프"></canvas><div class="ghint" id="ghint"></div></div>
+    <div class="fig" id="fig">
+      <canvas id="cv" aria-label="함수 그래프"></canvas>
+      <div class="ghint" id="ghint"></div>
+      <div class="gread" id="gread" hidden></div>
+      <div class="zoom"><button id="zin" type="button" aria-label="확대">+</button><button id="zout" type="button" aria-label="축소">−</button><button id="zreset" type="button" aria-label="처음 화면으로">⟲</button></div>
+      <div class="gal" id="gal" hidden>
+        <div class="gh"><h2>함수 고르기</h2><button class="x" id="galx" type="button" aria-label="닫기">✕</button></div>
+        <div id="galbody"></div>
+      </div>
+    </div>
     <aside class="ctl">
-      <div class="seg" id="srcseg"><button data-s="expr" class="on">식 입력</button><button data-s="hand">손으로 그리기</button></div>
-      <div id="exprbox">
+      <button class="fnpick" id="fnpick" type="button"><svg id="fnthumb" viewBox="0 0 120 70" preserveAspectRatio="none"></svg><span><small>함수</small><b id="fnname"></b></span><span class="chg">바꾸기</span></button>
+      <div id="exprbox" hidden>
         <label class="fx">y =<input id="fx" value="x^3-6x^2+9x+1" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <p class="err" id="fxerr"></p>
-        <div class="chips" id="chips"><button>x^2-2x</button><button>x^3-6x^2+9x+1</button><button>|x^2-4|</button><button>sin(x)</button><button>2^x</button><button>ln x</button></div>
       </div>
       <div id="handbox" hidden>
-        <p class="note" id="pennote">‘그리기’ 도구로 곡선을 그리세요. 같은 x에 다시 그리면 덮어써요. S펜을 쓰면 펜은 언제나 그리기, 손가락은 아래에서 고른 도구로 움직여요.</p>
-        <button class="btn" id="clearhand" style="margin-top:8px;width:100%">그림 지우기</button>
+        <p class="note">‘그리기’로 곡선을 그리세요. 같은 x에 다시 그리면 덮어써요. S펜은 언제나 그리기예요.</p>
+        <button class="btn" id="clearhand" type="button" style="margin-top:8px;width:100%">그림 지우기</button>
       </div>
 
       <h3>손가락으로 끌면</h3>
-      <div class="seg wrap" id="toolseg"><button data-t="draw" hidden>그리기</button><button data-t="move" class="on">구간 이동</button><button data-t="tan">접점 이동</button><button data-t="graph">그래프 이동</button><button data-t="axis">x축 이동</button></div>
+      <div class="seg wrap" id="toolseg"><button data-t="draw" hidden>그리기</button><button data-t="act" class="on" id="actbtn">구간 이동</button><button data-t="pan">화면 이동</button><button data-t="graph">그래프 이동</button><button data-t="axis">x축 이동</button></div>
 
-      <h3>구간</h3>
-      <div class="iv">[ t <input id="ia" type="number" step="0.5" value="0" aria-label="시작에 더할 값">, t <input id="ib" type="number" step="0.5" value="2" aria-label="끝에 더할 값"> ]</div>
-      <div class="tr"><span>t =</span><b id="tval">0</b><input type="range" id="tr" step="0.01"></div>
-      <button class="playb" id="play">자동으로 움직이기</button>
+      <h3>축</h3>
+      <div class="seg" id="axseg"><button data-a="xy" class="on">X·Y축</button><button data-a="x">X축만</button><button data-a="none">끄기</button></div>
+      <div class="tg"><label><input type="checkbox" id="ogrid" checked>모눈</label></div>
 
-      <h3>g(t)로 볼 값</h3>
-      <div class="seg wrap" id="selseg"><button data-q="max" class="on">최댓값</button><button data-q="min">최솟값</button><button data-q="a">f(t)</button><button data-q="b">f(t+2)</button></div>
-      <div class="gdef" id="gdef"></div>
-      <div class="tg"><label><input type="checkbox" id="otrace" checked>g(t) 그래프 그리기</label></div>
-      <div class="row2"><button class="btn" id="tfull">전체 한 번에</button><button class="btn" id="tclear">g(t) 지우기</button></div>
-
-      <h3>보기</h3>
-      <div class="tg">
-        <label><input type="checkbox" id="otan">접선과 접점</label>
-        <label><input type="checkbox" id="oshade" checked>구간 음영</label>
-        <label><input type="checkbox" id="ogrid" checked>모눈</label>
+      <div id="ivbox">
+        <h3>구간</h3>
+        <div class="row" style="margin-top:8px"><span>길이</span><button class="step" id="lminus" type="button" aria-label="구간 줄이기">−</button><input id="ilen" type="number" step="0.5" min="0.1" value="2" aria-label="구간 길이"><button class="step" id="lplus" type="button" aria-label="구간 늘리기">+</button><b id="ilenpi" style="font-size:18px"></b></div>
+        <div class="row" style="margin-top:8px"><span>이름</span><input class="nm" id="nl" placeholder="t" aria-label="왼쪽 끝 이름"><span style="min-width:0">~</span><input class="nm" id="nr" placeholder="t+2" aria-label="오른쪽 끝 이름"></div>
+        <div class="tr" style="margin-top:8px"><span id="tlab">t =</span><b id="tval">0</b><input type="range" id="tr" step="0.01" aria-label="구간 위치"></div>
+        <button class="playb" id="play" type="button" style="width:100%;margin-top:8px">자동으로 움직이기</button>
       </div>
-      <button class="btn" id="reset">그래프·x축 위치 되돌리기</button>
-      <details class="vw"><summary>화면 범위</summary>
-        <div class="g">
-          <label>x 최소<input id="vx0" type="number" value="-1"></label><label>x 최대<input id="vx1" type="number" value="6"></label>
-          <label>y 최소<input id="vy0" type="number" value="-2"></label><label>y 최대<input id="vy1" type="number" value="8"></label>
-        </div>
-        <button class="btn" id="yfit" style="margin-top:8px;width:100%">세로 범위 자동 맞춤</button>
-      </details>
+
+      <div id="extbox">
+        <h3>표시</h3>
+        <div class="tg"><label><input type="checkbox" id="omax" checked>구간의 최댓값</label><label><input type="checkbox" id="omin" checked>구간의 최솟값</label></div>
+        <h3>g(t) 그래프</h3>
+        <div class="seg wrap" id="selseg"><button data-q="off" class="on">끄기</button><button data-q="max">최댓값</button><button data-q="min">최솟값</button><button data-q="a">왼쪽 끝</button><button data-q="b">오른쪽 끝</button></div>
+      </div>
+
+      <div id="intbox">
+        <h3>표시</h3>
+        <div class="tg"><label><input type="checkbox" id="oarea" checked>넓이 색칠</label><label><input type="checkbox" id="oval">정적분 값</label><label><input type="checkbox" id="oitrace">g(t) 그래프 (정적분 값)</label></div>
+      </div>
+
+      <div id="tracebox">
+        <div class="gdef" id="gdef"></div>
+        <div class="row2" style="margin-top:8px"><button class="btn" id="tfull" type="button">전체 한 번에</button><button class="btn" id="tclear" type="button">g(t) 지우기</button></div>
+      </div>
+
+      <div id="tanbox">
+        <h3>표시</h3>
+        <div class="tg"><label><input type="checkbox" id="oslope">접선의 기울기 값</label><label><input type="checkbox" id="ocross" checked>곡선과 다시 만나는 점</label></div>
+        <div class="row" style="margin-top:6px"><span>접점</span><input class="nm" id="pname" placeholder="P" aria-label="접점 이름"></div>
+      </div>
+
+      <button class="btn" id="reset" type="button">그래프·x축 위치 되돌리기</button>
     </aside>
   </div>
 </section>
@@ -367,8 +397,11 @@ let CFG={teacherEmail:'',firebase:{}};
 try{CFG=(await import('./config.js')).default||CFG}catch(e){}
 const LIVE=!!(CFG.firebase&&CFG.firebase.apiKey&&!/여기|PASTE/.test(CFG.firebase.apiKey));
 /* 새 기능을 만들면 여기에 한 줄 추가 */
-const FEATURES=[{id:'cards',name:'암기카드'},{id:'graph',name:'구간 그래프'}];
-const VIEWNAME={cards:'암기카드',graph:'구간 그래프',admin:'학생 관리'};
+const FEATURES=[{id:'cards',name:'암기카드'},{id:'tan',name:'접선'},{id:'ext',name:'최대최소'},{id:'int',name:'구간적분'}];
+const GRAPHS=['tan','ext','int'];
+/* 예전 '구간 그래프' 허용은 세 그래프 칸 모두 허용으로 봐요 */
+const hasFeat=(fe,id)=>fe&&(fe[id]!=null?!!fe[id]:GRAPHS.includes(id)&&!!fe.graph);
+const VIEWNAME={cards:'암기카드',tan:'접선',ext:'최대최소',int:'구간적분',admin:'학생 관리'};
 const LSx={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
 function localStore(){
@@ -436,15 +469,16 @@ const fmtDate=ms=>{const d=new Date(ms);return`${d.getFullYear()}. ${d.getMonth(
 function route(){
   if(!ROLE) return;
   const h=location.hash.slice(1);VIEW=ALLOWED.includes(h)?h:ALLOWED[0];
-  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+VIEW);
+  const sec=GRAPHS.includes(VIEW)?'graph':VIEW;
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+sec);
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===VIEW));
-  if(VIEW==='graph') requestAnimationFrame(resize);
+  if(GRAPHS.includes(VIEW)) setMode(VIEW);
 }
 addEventListener('hashchange',route);
 function showGate(msg){$('#gate').hidden=false;$('#top').hidden=true;$('#main').hidden=true;$('#gerr').textContent=msg||''}
 function enterApp(role,student){
   ROLE=role;ME=student||null;
-  ALLOWED=role==='teacher'?['cards','graph','admin']:FEATURES.filter(f=>student.features&&student.features[f.id]).map(f=>f.id);
+  ALLOWED=role==='teacher'?['cards','tan','ext','int','admin']:FEATURES.filter(f=>hasFeat(student.features,f.id)).map(f=>f.id);
   if(!ALLOWED.length){ROLE=null;LSx.del('mc.code');showGate('아직 허용된 기능이 없어요. 선생님께 말씀드려 주세요.');return}
   $('#gate').hidden=true;$('#top').hidden=false;$('#main').hidden=false;
   $('#who').textContent=role==='teacher'?'관리자':`${student.name} · ${fmtDate(student.expires)}까지`;
@@ -575,6 +609,7 @@ function renderCard(){
   $('#card').classList.toggle('figcard',!!c&&/\[그림:/.test(c.q));
   $('#ans').textContent=input||' ';
   $('#okkey').textContent=phase==='res'?'다음':'확인';
+  $('#passkey').textContent=phase==='res'?'다음':'PASS';
 }
 function parseNum(s){
   s=String(s).replace(/\s/g,'').replace(/−/g,'-');
@@ -597,8 +632,18 @@ function submit(){
   phase='res'; renderCard();
 }
 function next(){phase='ask';input='';idx=order.length?(idx+1)%order.length:0;renderCard()}
+function pass(){
+  const c=cur(); if(!c) return;
+  tried++;
+  const v=$('#verdict'); v.textContent='PASS'; v.className='pass';
+  $('#atext').textContent='정답  '+c.a;
+  $('#yours').textContent='';
+  setQ($('#qsmall'),c.q,false);
+  phase='res'; renderCard();
+}
 function key(k){
-  if(phase==='res'){if(k==='ok') next();return}
+  if(phase==='res'){if(k==='ok'||k==='pass') next();return}
+  if(k==='pass') return pass();
   if(k==='ok') return submit();
   if(k==='bs') input=input.slice(0,-1);
   else if(k==='c') input='';
@@ -691,8 +736,8 @@ async function seedCards(list){
 function startCards(){
   if(cardsOn) return; cardsOn=true; renderCard();
   STORE.onCards(list=>{
-      if(ROLE==='teacher'&&!seedChecked){seedChecked=true;seedCards(list)}
       cards=list.filter(c=>!c.marker).sort((a,b)=>(a.t||0)-(b.t||0));refresh();
+      if(ROLE==='teacher'&&!seedChecked){seedChecked=true;setTimeout(()=>seedCards(list),0)}
     },
     ()=>{$('#qtext').textContent='카드를 불러오지 못했어요. 사용 기간이나 허용된 기능을 확인해 주세요.'});
 }
@@ -719,7 +764,7 @@ function renderStudents(){
     const c2=tr.insertCell();const sp=document.createElement('span');sp.className='code';sp.textContent=showCode(s.code);
     const cb=document.createElement('button');cb.className='mini';cb.dataset.act='copy';cb.textContent='복사';c2.append(sp,cb);
     const c3=tr.insertCell();
-    for(const f of FEATURES){const b=document.createElement('button');b.className='chip'+(s.features[f.id]?' on':'');b.dataset.act='feat';b.dataset.f=f.id;b.textContent=f.name;c3.append(b)}
+    for(const f of FEATURES){const b=document.createElement('button');b.className='chip'+(hasFeat(s.features,f.id)?' on':'');b.dataset.act='feat';b.dataset.f=f.id;b.textContent=f.name;c3.append(b)}
     const c4=tr.insertCell();const di=document.createElement('input');di.type='date';di.className='sdate';di.value=dateStr(s.expires);di.setAttribute('aria-label',s.name+' 사용 기한');c4.append(di);
     const c5=tr.insertCell();const st=document.createElement('span');const on=s.expires>now;st.className=on?'st-on':'st-off';st.textContent=on?'사용 중':'기간 끝';c5.append(st);
     const c6=tr.insertCell();const db_=document.createElement('button');db_.className='del';db_.dataset.act='del';db_.textContent='삭제';c6.append(db_);
@@ -732,7 +777,7 @@ $('#sbody').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b) return;
   const s=findS(b.closest('tr').dataset.code);if(!s) return;
   if(b.dataset.act==='copy') copy(showCode(s.code),b);
-  else if(b.dataset.act==='feat'){const f=b.dataset.f;b.classList.toggle('on');await saveS({...s,features:{...s.features,[f]:!s.features[f]}})}
+  else if(b.dataset.act==='feat'){const f=b.dataset.f;b.classList.toggle('on');await saveS({...s,features:{...s.features,[f]:!hasFeat(s.features,f)}})}
   else if(b.dataset.act==='del'){if(!arm(b,'정말 삭제')) return;try{await STORE.delStudent(s.code)}catch(err){$('#serr').textContent='삭제하지 못했어요.'}}
 });
 $('#sbody').addEventListener('change',e=>{
@@ -838,10 +883,39 @@ function compile(src){
   return f;
 }
 
-/* ---------- 구간 그래프 ---------- */
-const G={src:'expr',fn:null,v:{x0:-1,x1:6,y0:-2,y1:8},a:0,b:2,t:0.5,shade:true,tan:false,grid:true,trace:true,q:'max',tool:'move',pen:false,ox:0,oy:0,c:0,p:2.5};
-const N=1500;let HD=new Float64Array(N).fill(NaN),hx0=0,hx1=1,hasHand=false;
+/* ---------- 함수 그래프: 접선 · 최대최소 · 구간적분 ---------- */
+const PI=Math.PI,SQ2PI=Math.sqrt(2*PI);
+/* 함수 목록: g=묶음, v=[x0,x1,y0,y1] 처음 화면 */
+const PRESETS=[
+  {g:'삼차함수',id:'c2',name:'극대·극소 있음',f:x=>x**3-3*x,v:[-3,3,-4.5,4.5]},
+  {g:'삼차함수',id:'c2n',name:'극대·극소 있음 (a<0)',f:x=>-(x**3-3*x),v:[-3,3,-4.5,4.5]},
+  {g:'삼차함수',id:'ct',name:'x축에 접함',f:x=>(x+1)**2*(x-2)/2,v:[-2.6,3.1,-3.4,2.6]},
+  {g:'삼차함수',id:'ctn',name:'x축에 접함 (a<0)',f:x=>-((x+1)**2*(x-2))/2,v:[-2.6,3.1,-2.6,3.4]},
+  {g:'삼차함수',id:'c0',name:'변곡점 기울기 0',f:x=>x**3,v:[-2.2,2.2,-5,5]},
+  {g:'삼차함수',id:'c0n',name:'변곡점 기울기 0 (a<0)',f:x=>-(x**3),v:[-2.2,2.2,-5,5]},
+  {g:'삼차함수',id:'ci',name:'극값 없음 (증가)',f:x=>x**3+1.5*x,v:[-2.2,2.2,-6,6]},
+  {g:'삼차함수',id:'cd',name:'극값 없음 (감소)',f:x=>-(x**3+1.5*x),v:[-2.2,2.2,-6,6]},
+  {g:'사차함수',id:'qw',name:'W형',f:x=>x**4-4*x*x,v:[-2.8,2.8,-5.5,5]},
+  {g:'사차함수',id:'qm',name:'M형 (a<0)',f:x=>-(x**4-4*x*x),v:[-2.8,2.8,-5,5.5]},
+  {g:'사차함수',id:'qwa',name:'비대칭 W형',f:x=>x**4-4*x*x+1.5*x,v:[-2.8,2.8,-7,5]},
+  {g:'사차함수',id:'qma',name:'비대칭 M형 (a<0)',f:x=>-(x**4-4*x*x+1.5*x),v:[-2.8,2.8,-5,7]},
+  {g:'사차함수',id:'qt',name:'x축에 두 번 접함',f:x=>(x+1)**2*(x-2)**2/4,v:[-2.2,3.2,-1.2,3.4]},
+  {g:'사차함수',id:'qtn',name:'x축에 두 번 접함 (a<0)',f:x=>-((x+1)**2*(x-2)**2)/4,v:[-2.2,3.2,-3.4,1.2]},
+  {g:'사차함수',id:'qf',name:'평평한 변곡점 + 극소',f:x=>(x+1)**3*(x-2)/3,v:[-2.3,2.9,-4,4]},
+  {g:'사차함수',id:'qfn',name:'평평한 변곡점 + 극대 (a<0)',f:x=>-((x+1)**3*(x-2))/3,v:[-2.3,2.9,-4,4]},
+  {g:'사차함수',id:'qu',name:'U형 (극값 1개)',f:x=>x**4/8+x*x/2-1,v:[-3,3,-2,5]},
+  {g:'사차함수',id:'qun',name:'∩형 (극값 1개, a<0)',f:x=>-(x**4/8+x*x/2-1),v:[-3,3,-5,2]},
+  {g:'곡선·삼각함수',id:'nor',name:'정규분포 곡선',f:x=>Math.exp(-x*x/2)/SQ2PI,v:[-4,4,-0.09,0.5],L:1,t:-0.5},
+  {g:'곡선·삼각함수',id:'sin',name:'y = sin x',f:Math.sin,v:[-2*PI-0.4,2*PI+0.4,-2.2,2.2],pi:true,L:PI/2,t:0},
+  {g:'곡선·삼각함수',id:'cos',name:'y = cos x',f:Math.cos,v:[-2*PI-0.4,2*PI+0.4,-2.2,2.2],pi:true,L:PI/2,t:0},
+  {g:'곡선·삼각함수',id:'tan',name:'y = tan x',f:Math.tan,v:[-2*PI,2*PI,-4,4],pi:true,L:PI/4,t:0},
+  {g:'직접 만들기',id:'expr',name:'식 직접 입력',v:[-1,6,-2,8]},
+  {g:'직접 만들기',id:'hand',name:'손으로 그리기',v:[-4,4,-4,4]}
+];
+const G={mode:'ext',pre:PRESETS[0],fn:null,v:{x0:-3,x1:3,y0:-4.5,y1:4.5},L:2,t:0,ox:0,oy:0,c:0,p:1,
+  axis:'xy',grid:true,tool:'act',pen:false,q:'off',omax:true,omin:true,area:true,val:false,itrace:false,slope:false,cross:true};
 try{G.fn=compile($('#fx').value)}catch(e){}
+const N=1500;let HD=new Float64Array(N).fill(NaN),hx0=0,hx1=1,hasHand=false;
 function fHand(x){
   if(!hasHand) return NaN;
   const u=(x-hx0)/(hx1-hx0)*(N-1); if(u<0||u>N-1) return NaN;
@@ -849,7 +923,7 @@ function fHand(x){
   if(A===A&&B===B) return A+(B-A)*r;
   return A===A&&r<.5?A:B===B&&r>=.5?B:NaN;
 }
-const F0=x=>{try{const y=G.src==='expr'?(G.fn?G.fn(x):NaN):fHand(x);return Number.isFinite(y)?y:NaN}catch(e){return NaN}};
+const F0=x=>{try{const p=G.pre,y=p.id==='expr'?(G.fn?G.fn(x):NaN):p.id==='hand'?fHand(x):p.f(x);return Number.isFinite(y)?y:NaN}catch(e){return NaN}};
 const f=x=>F0(x-G.ox)+G.oy-G.c;
 const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0;
 const X=x=>(x-G.v.x0)/(G.v.x1-G.v.x0)*W,Y=y=>H-(y-G.v.y0)/(G.v.y1-G.v.y0)*H,SY=v=>Y(v+G.c);
@@ -857,8 +931,18 @@ const IX=px=>G.v.x0+px/W*(G.v.x1-G.v.x0),IY=py=>G.v.y0+(H-py)/H*(G.v.y1-G.v.y0);
 const probe=$('#probe');
 const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
 const alpha=(c,a)=>c.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+).*$/,`rgba($1,$2,$3,${a})`);
-const fmt=v=>Number.isFinite(v)?String(Math.abs(v)<5e-4?0:+v.toFixed(2)).replace('-','−'):'—';
-const lab=k=>k===0?'t':k>0?`t+${fmt(k)}`:`t−${fmt(-k)}`;
+const fmt=(v,d=2)=>Number.isFinite(v)?String(Math.abs(v)<5e-4?0:+v.toFixed(d)).replace('-','−'):'—';
+function fmtX(v){
+  if(!G.pre.pi) return fmt(v);
+  const k=Math.round(v/(PI/4));
+  if(Math.abs(v-k*PI/4)>1e-6) return fmt(v);
+  if(k===0) return '0';
+  let n=k,d=4;while(n%2===0&&d>1){n/=2;d/=2}
+  const s=n<0?'−':'',a=Math.abs(n);
+  return s+(a===1?'':a)+'π'+(d>1?'/'+d:'');
+}
+const nameL=()=>$('#nl').value.trim()||'t';
+const nameR=()=>$('#nr').value.trim()||`t+${fmtX(G.L)}`;
 function nice(r){const raw=r/8,p=10**Math.floor(Math.log10(raw)),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
 function resize(){
   const r=cv.getBoundingClientRect(); if(!r.width) return;
@@ -868,144 +952,289 @@ function resize(){
 const ro=new ResizeObserver(resize);ro.observe($('#fig'));
 let queued=false;const req=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}};
 
-function curve(a,b,color,w){
+function curve(a,b,color,w,fn=f){
   const pa=Math.max(0,X(a)),pb=Math.min(W,X(b)); if(pb<=pa) return;
   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash([]);ctx.beginPath();
   const steps=Math.max(2,Math.ceil((pb-pa)*1.5));let on=false,ly=0;
   for(let i=0;i<=steps;i++){
-    const px=pa+(pb-pa)*i/steps,py=SY(f(IX(px)));
+    const px=pa+(pb-pa)*i/steps,py=SY(fn(IX(px)));
     if(!Number.isFinite(py)||Math.abs(py)>1e5){on=false;continue}
-    if(on&&Math.abs(py-ly)>H*1.5) on=false;
+    if(on&&Math.abs(py-ly)>H*1.2) on=false;
     if(!on){ctx.moveTo(px,py);on=true}else ctx.lineTo(px,py);
     ly=py;
   }
   ctx.stroke();
 }
-function label(txt,x,y,color,bg,align='center'){
-  ctx.font='600 15px "IBM Plex Sans KR",sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';
+function label(txt,x,y,color,bg,align='center',italic=false,size=15){
+  ctx.font=`${italic?'italic ':''}600 ${size}px ${italic?"'Times New Roman',serif":'"IBM Plex Sans KR",sans-serif'}`;ctx.textAlign=align;ctx.textBaseline='middle';
   ctx.lineWidth=5;ctx.strokeStyle=bg;ctx.strokeText(txt,x,y);ctx.fillStyle=color;ctx.fillText(txt,x,y);
 }
 function dot(x,y,r,fill,ring,lw=2.5){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();if(ring){ctx.strokeStyle=ring;ctx.lineWidth=lw;ctx.stroke()}}
-function gval(t,n=600){
-  const s=t+G.a,e=t+G.b;
-  if(G.q==='a') return{v:f(s),x:s};
-  if(G.q==='b') return{v:f(e),x:e};
-  const mx=G.q==='max';let v=mx?-Infinity:Infinity,bx=NaN;
+function extOn(t,mx,n=500){
+  const s=t,e=t+G.L;let v=mx?-Infinity:Infinity,bx=NaN;
   for(let i=0;i<=n;i++){const x=s+(e-s)*i/n,y=f(x);if(y===y&&(mx?y>v:y<v)){v=y;bx=x}}
   return Number.isFinite(v)?{v,x:bx}:{v:NaN,x:NaN};
 }
-const qName=()=>({max:'최댓값',min:'최솟값',a:`f(${lab(G.a)})`,b:`f(${lab(G.b)})`})[G.q];
-const TR=new Map();
+function integ(a,b,n=240){
+  const h=(b-a)/n;let s=0;
+  for(let i=0;i<=n;i++){const y=f(a+i*h);if(y!==y) return NaN;s+=y*(i===0||i===n?1:i%2?4:2)}
+  return s*h/3;
+}
+function gval(t){
+  if(G.mode==='int') return integ(t,t+G.L,120);
+  if(G.q==='max') return extOn(t,true,240).v;
+  if(G.q==='min') return extOn(t,false,240).v;
+  if(G.q==='a') return f(t);
+  if(G.q==='b') return f(t+G.L);
+  return NaN;
+}
+const traceOn=()=>G.mode==='ext'?G.q!=='off':G.mode==='int'?G.itrace:false;
+const TR=new Map();let TSTEP=0.01;
 function addTrace(t1,t2){
-  if(!G.trace) return;
-  let lo=Math.round(Math.min(t1,t2)*100);const hi=Math.round(Math.max(t1,t2)*100);
-  if(hi-lo>4000) lo=hi-4000;
-  for(let k=lo;k<=hi;k++) if(!TR.has(k)) TR.set(k,gval(k/100,300).v);
+  if(!traceOn()) return;
+  let lo=Math.round(Math.min(t1,t2)/TSTEP);const hi=Math.round(Math.max(t1,t2)/TSTEP);
+  if(hi-lo>3000) lo=hi-3000;
+  for(let k=lo;k<=hi;k++) if(!TR.has(k)) TR.set(k,gval(k*TSTEP));
 }
 function resetTrace(){TR.clear();addTrace(G.t,G.t);req()}
-const slope=p=>{const h=(G.v.x1-G.v.x0)/(G.src==='hand'?80:4000);return(f(p+h)-f(p-h))/(2*h)};
+const slope=p=>{const h=(G.v.x1-G.v.x0)/(G.pre.id==='hand'?80:4000);return(f(p+h)-f(p-h))/(2*h)};
 
 function draw(){
   if(!W) return;
   const C={grid:col('--grid'),ax:col('--ink2'),ink:col('--ink'),acc:col('--acc'),sup:col('--sup'),bg:col('--bg')};
   ctx.clearRect(0,0,W,H);
-  const{x0,x1,y0,y1}=G.v,sx=nice(x1-x0),sy=nice(y1-y0),ay=Y(G.c);
-  if(G.grid){
+  const{x0,x1,y0,y1}=G.v,ay=Y(G.c);
+  const sx=G.pre.pi?((x1-x0)>14?PI:(x1-x0)>5?PI/2:PI/4):nice(x1-x0),sy=nice(y1-y0);
+  if(G.grid&&G.axis==='xy'){
     ctx.lineWidth=1;ctx.strokeStyle=C.grid;ctx.setLineDash([]);ctx.beginPath();
     for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){const p=Math.round(X(x))+.5;ctx.moveTo(p,0);ctx.lineTo(p,H)}
     for(let y=G.c+Math.ceil((y0-G.c)/sy)*sy;y<=y1+1e-9;y+=sy){const p=Math.round(Y(y))+.5;ctx.moveTo(0,p);ctx.lineTo(W,p)}
     ctx.stroke();
   }
-  if(ay>-2&&ay<H+2){
-    ctx.strokeStyle=C.ax;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(W-2,ay);
-    for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){ctx.moveTo(X(x),ay-5);ctx.lineTo(X(x),ay+5)}
-    ctx.stroke();
-    ctx.fillStyle=C.ax;ctx.beginPath();ctx.moveTo(W-2,ay);ctx.lineTo(W-12,ay-5);ctx.lineTo(W-12,ay+5);ctx.fill();
-    ctx.font='italic 15px "IBM Plex Sans KR",sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('x',W-6,ay-8);
+  const ixl=G.t,ixr=G.t+G.L,ps=X(ixl),pe=X(ixr),ival=G.mode!=='tan';
+  // 정적분 색칠
+  if(G.mode==='int'&&G.area){
+    const a=Math.max(ixl,x0),b=Math.min(ixr,x1);
+    if(b>a){
+      const n=Math.max(2,Math.ceil((X(b)-X(a))));
+      for(const sgn of[1,-1]){
+        ctx.beginPath();
+        for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x),yy=y===y?(sgn>0?Math.max(y,0):Math.min(y,0)):0;const py=SY(yy);i?ctx.lineTo(X(x),py):ctx.moveTo(X(x),py)}
+        ctx.lineTo(X(b),ay);ctx.lineTo(X(a),ay);ctx.closePath();
+        ctx.fillStyle=alpha(sgn>0?C.acc:C.sup,.28);ctx.fill();
+      }
+    }
+  }else if(ival){ctx.fillStyle=alpha(C.acc,.08);ctx.fillRect(ps,0,pe-ps,H)}
+  if(ival){
+    ctx.strokeStyle=alpha(C.acc,.75);ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();
+    ctx.moveTo(ps,0);ctx.lineTo(ps,H);ctx.moveTo(pe,0);ctx.lineTo(pe,H);ctx.stroke();ctx.setLineDash([]);
   }
-  ctx.font='13px "IBM Plex Sans KR",sans-serif';ctx.fillStyle=C.ax;ctx.textAlign='center';ctx.textBaseline='middle';
-  const ly=Math.min(H-46,Math.max(14,ay+17));
-  for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){if(X(x)>14&&X(x)<W-24) ctx.fillText(fmt(x),X(x),ly)}
-
-  const s=G.t+G.a,e=G.t+G.b,ps=X(s),pe=X(e);
-  if(G.shade){ctx.fillStyle=alpha(C.acc,.09);ctx.fillRect(ps,0,pe-ps,H)}
-  ctx.strokeStyle=alpha(C.acc,.75);ctx.lineWidth=1.5;ctx.setLineDash([6,6]);ctx.beginPath();
-  ctx.moveTo(ps,0);ctx.lineTo(ps,H);ctx.moveTo(pe,0);ctx.lineTo(pe,H);ctx.stroke();ctx.setLineDash([]);
-
-  curve(x0,x1,alpha(C.ink,.5),2.5);
-  curve(s,e,C.acc,5.5);
-  for(let px=W-40;px>W*.55;px-=6){const py=SY(f(IX(px)));if(py>30&&py<H-60){label('y = f(x)',px,py-20,C.ax,C.bg,'right');break}}
-
-  if(G.trace&&TR.size){
+  // 축
+  if(G.axis!=='none'&&ay>-2&&ay<H+2){
+    ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,ay);ctx.lineTo(W-2,ay);ctx.stroke();
+    ctx.fillStyle=C.ink;ctx.beginPath();ctx.moveTo(W-2,ay);ctx.lineTo(W-13,ay-5.5);ctx.lineTo(W-13,ay+5.5);ctx.fill();
+    label('x',W-10,ay-16,C.ink,C.bg,'center',true,18);
+  }
+  if(G.axis==='xy'){
+    ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;
+    const axx=X(0);
+    if(axx>-2&&axx<W+2){
+      ctx.beginPath();ctx.moveTo(axx,H);ctx.lineTo(axx,2);ctx.stroke();
+      ctx.fillStyle=C.ink;ctx.beginPath();ctx.moveTo(axx,2);ctx.lineTo(axx-5.5,13);ctx.lineTo(axx+5.5,13);ctx.fill();
+      label('y',axx+14,14,C.ink,C.bg,'center',true,18);
+      if(ay>0&&ay<H) label('O',axx-10,ay+14,C.ax,C.bg,'center',true,15);
+    }
+    ctx.font='13px "IBM Plex Sans KR",sans-serif';ctx.fillStyle=C.ax;ctx.strokeStyle=C.ax;ctx.lineWidth=1.4;
+    const ly=Math.min(H-46,Math.max(14,ay+16));
+    for(let x=Math.ceil(x0/sx)*sx;x<=x1+1e-9;x+=sx){
+      if(Math.abs(x)<1e-9||X(x)<12||X(x)>W-24) continue;
+      ctx.beginPath();ctx.moveTo(X(x),ay-4);ctx.lineTo(X(x),ay+4);ctx.stroke();
+      label(fmtX(x),X(x),ly,C.ax,C.bg,'center',false,13);
+    }
+    if(axx>-2&&axx<W+2){
+      const lx=axx<40?axx+8:axx-8;
+      for(let y=G.c+Math.ceil((y0-G.c)/sy)*sy;y<=y1+1e-9;y+=sy){
+        const v=y-G.c;if(Math.abs(v)<1e-9||Y(y)<30||Y(y)>H-50) continue;
+        ctx.beginPath();ctx.moveTo(axx-4,Y(y));ctx.lineTo(axx+4,Y(y));ctx.stroke();
+        label(fmt(v),lx,Y(y),C.ax,C.bg,axx<40?'left':'right',false,13);
+      }
+    }
+  }
+  // 곡선
+  curve(x0,x1,G.mode==='tan'?C.ink:alpha(C.ink,.55),G.mode==='tan'?3:2.6);
+  if(ival) curve(ixl,ixr,C.acc,5.5);
+  // g(t)
+  if(traceOn()&&TR.size){
     const ks=[...TR.keys()].sort((a,b)=>a-b);
     ctx.strokeStyle=C.sup;ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
     let prev=null,lp=0;
     for(const k of ks){
-      const v=TR.get(k); if(v!==v){prev=null;continue}
-      const px=X(k/100),py=SY(v);
-      if(prev===null||k-prev>1||Math.abs(py-lp)>H) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      const v=TR.get(k);if(v!==v){prev=null;continue}
+      const px=X(k*TSTEP),py=SY(v);
+      if(prev===null||k-prev>1||Math.abs(py-lp)>H) ctx.moveTo(px,py);else ctx.lineTo(px,py);
       prev=k;lp=py;
     }
     ctx.stroke();
-    if(ks.length===1){const v=TR.get(ks[0]);if(v===v) dot(X(ks[0]/100),SY(v),2.5,C.sup)}
+    const gv=gval(G.t);
+    if(gv===gv){dot(X(G.t),SY(gv),7,C.sup,C.bg);label('g(t)',X(G.t)-12,SY(gv)-16,C.sup,C.bg,'right',true,17)}
   }
-
-  if(G.tan){
+  // 모드별 표시
+  if(ival){
+    for(const x of[ixl,ixr]){const y=f(x);if(y===y) dot(X(x),SY(y),6.5,C.acc,C.bg)}
+  }
+  if(G.mode==='ext'){
+    for(const[on,mx,name,dy]of[[G.omax,true,'최댓값',-24],[G.omin,false,'최솟값',26]]){
+      if(!on) continue;const e=extOn(G.t,mx);if(e.v!==e.v) continue;
+      ctx.strokeStyle=alpha(C.sup,.8);ctx.lineWidth=2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(X(e.x),ay);ctx.lineTo(X(e.x),SY(e.v));ctx.stroke();ctx.setLineDash([]);
+      dot(X(e.x),SY(e.v),9,C.bg,C.sup,3.5);label(name,X(e.x),SY(e.v)+dy,C.sup,C.bg);
+    }
+  }
+  if(G.mode==='tan'){
     const p=G.p,fp=f(p),m=slope(p);
     if(fp===fp&&Number.isFinite(m)){
       const L=x=>fp+m*(x-p);
-      ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,SY(L(x0)));ctx.lineTo(W,SY(L(x1)));ctx.stroke();
-      const n=600,ex=(x1-x0)/120;let xa=x0,da=f(x0)-L(x0);
-      for(let i=1;i<=n;i++){
-        const x=x0+(x1-x0)*i/n,d=f(x)-L(x);
-        if(da===da&&d===d&&da*d<0&&Math.abs(x-p)>ex&&Math.abs(xa-p)>ex){
-          let lo=xa,hi=x,dl=da;
-          for(let k=0;k<40;k++){const mid=(lo+hi)/2,dm=f(mid)-L(mid);if(dl*dm<=0) hi=mid;else{lo=mid;dl=dm}}
-          const xi=(lo+hi)/2;dot(X(xi),SY(f(xi)),6,C.bg,C.ink);label('만나는 점',X(xi),SY(f(xi))+22,C.ink,C.bg);
+      ctx.strokeStyle=C.sup;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,SY(L(x0)));ctx.lineTo(W,SY(L(x1)));ctx.stroke();
+      if(G.cross){
+        const n=800,ex=(x1-x0)/150;let xa=x0,da=f(x0)-L(x0);
+        for(let i=1;i<=n;i++){
+          const x=x0+(x1-x0)*i/n,d=f(x)-L(x);
+          if(da===da&&d===d&&da*d<0&&Math.abs(x-p)>ex&&Math.abs(xa-p)>ex){
+            let lo=xa,hi=x,dl=da;
+            for(let k=0;k<40;k++){const mid=(lo+hi)/2,dm=f(mid)-L(mid);if(dl*dm<=0) hi=mid;else{lo=mid;dl=dm}}
+            const xi=(lo+hi)/2;dot(X(xi),SY(f(xi)),8,C.bg,C.acc,3.5);
+          }
+          xa=x;da=d;
         }
-        xa=x;da=d;
       }
-      ctx.beginPath();ctx.arc(X(p),SY(fp),20,0,7);ctx.fillStyle=alpha(C.ink,.08);ctx.fill();
-      dot(X(p),SY(fp),8,C.ink,C.bg,3);label('접점',X(p),SY(fp)-28,C.ink,C.bg);
+      ctx.beginPath();ctx.arc(X(p),SY(fp),22,0,7);ctx.fillStyle=alpha(C.ink,.07);ctx.fill();
+      dot(X(p),SY(fp),8,C.ink,C.bg,3);
+      label($('#pname').value.trim()||'P',X(p)+14,SY(fp)-20,C.ink,C.bg,'left',true,20);
+      if(G.slope) label('기울기 '+fmt(m),X(p)+14,SY(fp)+24,C.sup,C.bg,'left');
     }
   }
-
-  for(const x of[s,e]){const y=f(x);if(y===y) dot(X(x),SY(y),6.5,C.acc,C.bg)}
-  const g=gval(G.t);
-  if(g.v===g.v){
-    ctx.strokeStyle=alpha(C.sup,.8);ctx.lineWidth=2;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(X(g.x),ay);ctx.lineTo(X(g.x),SY(g.v));ctx.stroke();ctx.setLineDash([]);
-    dot(X(g.x),SY(g.v),9,C.bg,C.sup,3.5);
-    label(qName(),X(g.x),SY(g.v)+(G.q==='min'?26:-26),C.sup,C.bg);
-    if(G.trace&&Math.abs(X(g.x)-X(G.t))>4){dot(X(G.t),SY(g.v),7,C.sup,C.bg);label('g(t)',X(G.t)-12,SY(g.v),C.sup,C.bg,'right')}
+  if(ival){
+    ctx.font="italic 700 17px 'Times New Roman',serif";ctx.textBaseline='middle';ctx.textAlign='center';
+    for(const[p,t]of[[ps,nameL()],[pe,nameR()]]){
+      const w=ctx.measureText(t).width+22;
+      ctx.fillStyle=C.acc;ctx.beginPath();ctx.roundRect(p-w/2,H-36,w,28,14);ctx.fill();
+      ctx.fillStyle='#fff';ctx.fillText(t,p,H-21.5);
+    }
   }
-  ctx.font='700 15px "IBM Plex Sans KR",sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
-  for(const[p,k]of[[ps,G.a],[pe,G.b]]){
-    const txt=lab(k),w=ctx.measureText(txt).width+20;
-    ctx.fillStyle=C.acc;ctx.beginPath();ctx.roundRect(p-w/2,H-34,w,26,13);ctx.fill();
-    ctx.fillStyle='#fff';ctx.fillText(txt,p,H-21);
-  }
-  $('#tval').textContent=fmt(G.t);
+  // 값 표시
+  const rd=$('#gread');
+  if(G.mode==='int'&&G.val){const v=integ(ixl,ixr);rd.hidden=false;rd.textContent=(G.pre.id==='nor'?'확률 ':'정적분 ')+fmt(v,G.pre.id==='nor'?4:3)}
+  else rd.hidden=true;
+  $('#tval').textContent=fmtX(+G.t.toFixed(2));
 }
+
+/* 함수 고르기 */
+function thumbPath(p,w=120,h=70){
+  if(!p.f) return p.id==='expr'?'M14 52 Q40 6 62 38 T108 18':'M12 50 C30 10,50 60,70 30 S100 20,108 40';
+  const[x0,x1,y0,y1]=p.v;let d='',on=false;
+  for(let i=0;i<=120;i++){
+    const x=x0+(x1-x0)*i/120,y=p.f(x),py=h-(y-y0)/(y1-y0)*h;
+    if(!Number.isFinite(py)||py<-h||py>2*h){on=false;continue}
+    d+=(on?'L':'M')+(i/120*w).toFixed(1)+' '+py.toFixed(1);on=true;
+  }
+  return d;
+}
+function thumbSVG(p){
+  const[x0,x1,y0,y1]=p.v,ay=y0<0&&y1>0?70-(0-y0)/(y1-y0)*70:-9;
+  return `<line x1="0" y1="${ay}" x2="120" y2="${ay}" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/><path d="${thumbPath(p)}" fill="none" stroke="currentColor" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+}
+function buildGallery(){
+  const body=$('#galbody');body.textContent='';
+  const groups=[...new Set(PRESETS.map(p=>p.g))];
+  for(const g of groups){
+    const h=document.createElement('h4');h.textContent=g;body.append(h);
+    const grid=document.createElement('div');grid.className='ggrid';
+    for(const p of PRESETS.filter(q=>q.g===g)){
+      const b=document.createElement('button');b.type='button';b.className='gcard2'+(p===G.pre?' on':'');b.dataset.id=p.id;
+      b.innerHTML=`<svg viewBox="0 0 120 70" preserveAspectRatio="none">${thumbSVG(p)}</svg>`;
+      const s=document.createElement('span');s.textContent=p.name;b.append(s);grid.append(b);
+    }
+    body.append(grid);
+  }
+}
+function setPreset(p,keepView){
+  G.pre=p;
+  if(!keepView){const[x0,x1,y0,y1]=p.v;G.v={x0,x1,y0,y1}}
+  G.ox=G.oy=G.c=0;
+  const sp=p.v[1]-p.v[0];TSTEP=sp/1000;
+  G.L=p.L||2;
+  G.t=p.t!=null?p.t:Math.round((p.v[0]+sp*.25)*2)/2;
+  G.p=p.v[0]+sp*.3;
+  $('#ilen').step=p.pi?(PI/4).toFixed(4):'0.5';lenUI();
+  $('#fnname').textContent=(p.g==='직접 만들기'?'':p.g+' · ')+p.name;
+  $('#fnthumb').innerHTML=thumbSVG(p);
+  $('#exprbox').hidden=p.id!=='expr';$('#handbox').hidden=p.id!=='hand';
+  $('#toolseg [data-t=draw]').hidden=p.id!=='hand';
+  if(p.id==='hand') setTool('draw');else if(G.tool==='draw') setTool('act');
+  syncSlider();resetTrace();renderDef();hint();
+}
+$('#fnpick').onclick=()=>{buildGallery();$('#gal').hidden=false};
+$('#galx').onclick=()=>{$('#gal').hidden=true};
+$('#galbody').addEventListener('click',e=>{
+  const b=e.target.closest('.gcard2');if(!b) return;
+  const p=PRESETS.find(q=>q.id===b.dataset.id);if(p) setPreset(p);
+  $('#gal').hidden=true;
+});
+
+/* 화면 설명과 g(t) 정의 */
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderDef(){
-  const what=G.q==='max'?'f(x)의 최댓값':G.q==='min'?'f(x)의 최솟값':`${qName()}의 값`;
-  $('#gdef').innerHTML=G.q==='max'||G.q==='min'
-    ?`<b>g(t)</b> = 닫힌구간 [${lab(G.a)}, ${lab(G.b)}]에서 ${what}<span class="leg">파란 선이 y = g(t)의 그래프예요. 구간을 움직이면 쌓여요.</span>`
-    :`<b>g(t)</b> = ${what}<span class="leg">파란 선이 y = g(t)의 그래프예요. 구간을 움직이면 쌓여요.</span>`;
-  $('#selseg [data-q=a]').textContent=`f(${lab(G.a)})`;$('#selseg [data-q=b]').textContent=`f(${lab(G.b)})`;
+  const L=escH(nameL()),R=escH(nameR());
+  for(const b of $('#selseg').children){if(b.dataset.q==='a') b.textContent=`f(${nameL()})`;if(b.dataset.q==='b') b.textContent=`f(${nameR()})`}
+  let h='';
+  if(G.mode==='ext') h=G.q==='off'?'g(t) 그래프를 고르면 구간을 움직일 때마다 그 값이 파란 선으로 쌓여요.':`<b>g(t)</b> = ${G.q==='max'?`닫힌구간 [${L}, ${R}]에서 f(x)의 최댓값`:G.q==='min'?`닫힌구간 [${L}, ${R}]에서 f(x)의 최솟값`:G.q==='a'?`f(${L})`:`f(${R})`}<span class="leg">파란 선이 y = g(t)의 그래프예요.</span>`;
+  if(G.mode==='int') h=`<b>g(t)</b> = ∫<sub>${L}</sub><sup>${R}</sup> f(x) dx<span class="leg">빨간 부분은 + , 파란 부분은 − 로 계산돼요.${G.itrace?' 파란 선이 y = g(t)의 그래프예요.':''}</span>`;
+  $('#gdef').innerHTML=h;
 }
-function tRange(){const lo=G.v.x0-G.a,hi=G.v.x1-G.b;return hi>=lo?[lo,hi]:[lo,lo]}
-function setT(t){const[lo,hi]=tRange(),old=G.t;G.t=Math.min(hi,Math.max(lo,t));$('#tr').value=G.t;addTrace(old,G.t);req()}
-function syncSlider(){const[lo,hi]=tRange(),sl=$('#tr');sl.min=lo;sl.max=hi;setT(G.t)}
-$('#tr').addEventListener('input',e=>{stopPlay();setT(+e.target.value)});
-
-const HINT={move:'끌어서 구간을 옮기세요',tan:'끌어서 접점을 옮기세요',graph:'끌어서 그래프를 옮기세요',axis:'위아래로 끌어 x축을 옮기세요',draw:'곡선을 그리세요'};
-function hint(){$('#ghint').textContent=HINT[G.tool]+(G.src==='hand'&&G.pen&&G.tool!=='draw'?' · 펜은 그리기':'')}
+const ACTNAME={ext:'구간 이동',int:'구간 이동',tan:'접점 이동'};
+const HINT={act:'',pan:'끌어서 화면을 옮겨요',graph:'끌어서 그래프를 옮겨요',axis:'위아래로 끌어 x축을 옮겨요',draw:'곡선을 그려요'};
+function hint(){
+  const a=G.tool==='act'?(G.mode==='tan'?'끌어서 접점을 옮겨요':'끌어서 구간을 옮겨요'):HINT[G.tool];
+  $('#ghint').textContent=a+' · 두 손가락으로 확대·축소'+(G.pre.id==='hand'&&G.pen&&G.tool!=='draw'?' · 펜은 그리기':'');
+}
 function setTool(t){
-  if(t==='draw'&&G.src!=='hand') t='move';
-  G.tool=t;for(const b of $('#toolseg').children) b.classList.toggle('on',b.dataset.t===t);
-  if(t==='tan'&&!G.tan){G.tan=true;$('#otan').checked=true;if(G.p<G.v.x0||G.p>G.v.x1) G.p=(G.v.x0+G.v.x1)/2}
-  hint();req();
+  if(t==='draw'&&G.pre.id!=='hand') t='act';
+  G.tool=t;for(const b of $('#toolseg').children) b.classList.toggle('on',b.dataset.t===t);hint();
 }
+function setMode(m){
+  G.mode=m;
+  $('#actbtn').textContent=ACTNAME[m];
+  $('#ivbox').hidden=m==='tan';$('#extbox').hidden=m!=='ext';$('#intbox').hidden=m!=='int';$('#tanbox').hidden=m!=='tan';
+  $('#tracebox').hidden=m==='tan';
+  if(m==='tan'&&(G.p<G.v.x0||G.p>G.v.x1)) G.p=(G.v.x0+G.v.x1)/2;
+  stopPlay();resetTrace();renderDef();hint();requestAnimationFrame(resize);
+}
+
+/* 구간 */
+function tRange(){const lo=G.v.x0,hi=G.v.x1-G.L;return hi>=lo?[lo,hi]:[lo,lo]}
+function setT(t,trace=true){const[lo,hi]=tRange(),old=G.t;G.t=Math.min(hi,Math.max(lo,t));$('#tr').value=G.t;if(trace) addTrace(old,G.t);req()}
+function syncSlider(){const[lo,hi]=tRange(),sl=$('#tr');sl.min=lo;sl.max=hi;sl.step=TSTEP;setT(G.t)}
+$('#tr').addEventListener('input',e=>{stopPlay();setT(+e.target.value)});
+function lenUI(){$('#ilen').value=+G.L.toFixed(4);$('#ilenpi').textContent=G.pre.pi?'= '+fmtX(G.L):'';$('#nr').placeholder=`t+${fmtX(G.L)}`}
+function setLen(v){
+  if(!(v>0)) return;
+  G.L=v;lenUI();TR.clear();renderDef();syncSlider();
+}
+$('#ilen').addEventListener('change',e=>setLen(parseFloat(e.target.value)));
+$('#lminus').onclick=()=>{const s=G.pre.pi?PI/4:0.5;setLen(Math.max(s,G.L-s))};
+$('#lplus').onclick=()=>{const s=G.pre.pi?PI/4:0.5;setLen(G.L+s)};
+for(const id of['nl','nr']) $('#'+id).addEventListener('input',()=>{renderDef();req()});
+$('#pname').addEventListener('input',req);
+
+/* 화면 확대·축소·이동 */
+function zoomAt(px,py,k){
+  const wx=IX(px),wy=IY(py),{x0,x1,y0,y1}=G.v;
+  G.v={x0:wx-(wx-x0)*k,x1:wx+(x1-wx)*k,y0:wy-(wy-y0)*k,y1:wy+(y1-wy)*k};syncSlider();
+}
+$('#zin').onclick=()=>zoomAt(W/2,H/2,1/1.3);
+$('#zout').onclick=()=>zoomAt(W/2,H/2,1.3);
+$('#zreset').onclick=()=>{const[x0,x1,y0,y1]=G.pre.v;G.v={x0,x1,y0,y1};syncSlider()};
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY>0?1.12:1/1.12)},{passive:false});
+
 function paint(xa,ya,xb,yb){
   let ia=(xa-hx0)/(hx1-hx0)*(N-1),ib=(xb-hx0)/(hx1-hx0)*(N-1);
   if(ia>ib){[ia,ib]=[ib,ia];[ya,yb]=[yb,ya]}
@@ -1014,96 +1243,87 @@ function paint(xa,ya,xb,yb){
   for(let i=i0;i<=i1;i++) HD[i]=ib===ia?yb:ya+(yb-ya)*(i-ia)/(ib-ia);
   hasHand=true;
 }
-let drag=null;
-const pos=e=>{const r=cv.getBoundingClientRect();return[IX(e.clientX-r.left),IY(e.clientY-r.top)]};
+const ptrs=new Map();let drag=null,pinch=null;
+const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);
+  const[px,py]=local(e);ptrs.set(e.pointerId,[px,py]);
   if(e.pointerType==='pen'&&!G.pen){G.pen=true;hint()}
-  const[x,y]=pos(e);let act=G.tool;
-  if(G.src==='hand'&&G.pen&&e.pointerType==='pen') act='draw';
-  else if(G.tan){const fp=f(G.p);if(fp===fp&&Math.hypot(X(G.p)-X(x),SY(fp)-Y(y))<36) act='tan'}
-  if(act==='draw'&&G.src!=='hand') act='move';
-  stopPlay();cv.setPointerCapture(e.pointerId);
-  drag={act,lx:x,ly:y,t0:G.t,ox:G.ox,oy:G.oy,c:G.c};
+  stopPlay();
+  if(ptrs.size>=2){
+    const[a,b]=[...ptrs.values()];
+    pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],v:{...G.v}};drag=null;return;
+  }
+  const x=IX(px),y=IY(py);let act=G.tool;
+  if(G.pre.id==='hand'&&G.pen&&e.pointerType==='pen') act='draw';
+  if(act==='act'&&G.mode==='tan') act='tan';
+  if(act==='act') act='move';
+  if(act==='draw'&&G.pre.id!=='hand') act='move';
+  drag={act,px,py,x,y,t0:G.t,ox:G.ox,oy:G.oy,c:G.c,v:{...G.v}};
   if(act==='draw'){if(!hasHand){hx0=G.v.x0-G.ox;hx1=G.v.x1-G.ox}paint(x-G.ox,y-G.oy,x-G.ox,y-G.oy);TR.clear()}
   if(act==='tan') G.p=x;
   req();e.preventDefault();
 });
 cv.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  const[px,py]=local(e);ptrs.set(e.pointerId,[px,py]);
+  if(pinch&&ptrs.size>=2){
+    const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2],v0=pinch.v;
+    const k=pinch.d/d,w=(v0.x1-v0.x0)*k,h=(v0.y1-v0.y0)*k;
+    const wx=v0.x0+pinch.m[0]/W*(v0.x1-v0.x0),wy=v0.y0+(H-pinch.m[1])/H*(v0.y1-v0.y0);
+    const x0=wx-m[0]/W*w,y0=wy-(H-m[1])/H*h;
+    G.v={x0,x1:x0+w,y0,y1:y0+h};syncSlider();return;
+  }
   if(!drag) return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   for(const ev of(evs.length?evs:[e])){
-    const[x,y]=pos(ev);
-    if(drag.act==='draw'){paint(drag.lx-G.ox,drag.ly-G.oy,x-G.ox,y-G.oy);drag.lx=x;drag.ly=y}
-    else if(drag.act==='move') setT(drag.t0+x-drag.lx);
+    const[qx,qy]=local(ev),x=IX(qx),y=IY(qy);
+    if(drag.act==='draw'){paint(drag.x-G.ox,drag.y-G.oy,x-G.ox,y-G.oy);drag.x=x;drag.y=y}
+    else if(drag.act==='move') setT(drag.t0+x-drag.x);
     else if(drag.act==='tan') G.p=Math.min(G.v.x1,Math.max(G.v.x0,x));
-    else if(drag.act==='graph'){G.ox=drag.ox+x-drag.lx;G.oy=drag.oy+y-drag.ly}
-    else if(drag.act==='axis') G.c=drag.c+y-drag.ly;
+    else if(drag.act==='graph'){G.ox=drag.ox+x-drag.x;G.oy=drag.oy+y-drag.y}
+    else if(drag.act==='axis') G.c=drag.c+y-drag.y;
+    else if(drag.act==='pan'){
+      const v=drag.v,dx=(qx-drag.px)/W*(v.x1-v.x0),dy=(qy-drag.py)/H*(v.y1-v.y0);
+      G.v={x0:v.x0-dx,x1:v.x1-dx,y0:v.y0+dy,y1:v.y1+dy};
+    }
   }
   if(['draw','graph','axis'].includes(drag.act)){TR.clear();addTrace(G.t,G.t)}
+  if(drag.act==='pan') syncSlider();
   req();
 });
-const end=()=>{drag=null;req()};
+const end=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2) pinch=null;if(!ptrs.size) drag=null;req()};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 
-$('#srcseg').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b) return;
-  G.src=b.dataset.s;
-  for(const x of $('#srcseg').children) x.classList.toggle('on',x===b);
-  $('#exprbox').hidden=G.src!=='expr';$('#handbox').hidden=G.src!=='hand';
-  $('#toolseg [data-t=draw]').hidden=G.src!=='hand';
-  setTool(G.src==='hand'?'draw':G.tool);resetTrace();
-});
 $('#toolseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b) setTool(b.dataset.t)});
-$('#selseg').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b) return;
-  G.q=b.dataset.q;for(const x of $('#selseg').children) x.classList.toggle('on',x===b);
-  renderDef();resetTrace();
-});
+$('#axseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;G.axis=b.dataset.a;for(const x of $('#axseg').children) x.classList.toggle('on',x===b);req()});
+$('#ogrid').addEventListener('change',e=>{G.grid=e.target.checked;req()});
+$('#selseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;G.q=b.dataset.q;for(const x of $('#selseg').children) x.classList.toggle('on',x===b);renderDef();resetTrace()});
+for(const[id,k]of[['omax','omax'],['omin','omin'],['oarea','area'],['oval','val'],['oslope','slope'],['ocross','cross']]) $('#'+id).addEventListener('change',e=>{G[k]=e.target.checked;req()});
+$('#oitrace').addEventListener('change',e=>{G.itrace=e.target.checked;renderDef();resetTrace()});
+$('#tfull').onclick=()=>{
+  if(G.mode==='ext'&&G.q==='off'){G.q='max';for(const x of $('#selseg').children) x.classList.toggle('on',x.dataset.q==='max');renderDef()}
+  if(G.mode==='int'&&!G.itrace){G.itrace=true;$('#oitrace').checked=true;renderDef()}
+  const[lo,hi]=tRange();addTrace(lo,hi);req();
+};
+$('#tclear').onclick=resetTrace;
 $('#clearhand').onclick=()=>{HD.fill(NaN);hasHand=false;resetTrace()};
 $('#fx').addEventListener('input',e=>{
   try{G.fn=compile(e.target.value);$('#fxerr').textContent=''}catch(err){$('#fxerr').textContent=err.message}
   resetTrace();
 });
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;const fx=$('#fx');fx.value=b.textContent;fx.dispatchEvent(new Event('input'))});
-function setIv(){
-  const a=parseFloat($('#ia').value),b=parseFloat($('#ib').value);
-  if(Number.isFinite(a)&&Number.isFinite(b)&&b>a){G.a=a;G.b=b;TR.clear();renderDef();syncSlider()}
-}
-$('#ia').addEventListener('input',setIv);$('#ib').addEventListener('input',setIv);
-$('#oshade').addEventListener('change',e=>{G.shade=e.target.checked;req()});
-$('#ogrid').addEventListener('change',e=>{G.grid=e.target.checked;req()});
-$('#otan').addEventListener('change',e=>{
-  G.tan=e.target.checked;
-  if(G.tan&&(G.p<G.v.x0||G.p>G.v.x1)) G.p=(G.v.x0+G.v.x1)/2;
-  if(!G.tan&&G.tool==='tan') setTool(G.src==='hand'?'draw':'move');
-  req();
-});
-$('#otrace').addEventListener('change',e=>{G.trace=e.target.checked;addTrace(G.t,G.t);req()});
-$('#tfull').onclick=()=>{G.trace=true;$('#otrace').checked=true;const[lo,hi]=tRange();addTrace(lo,hi);req()};
-$('#tclear').onclick=resetTrace;
 $('#reset').onclick=()=>{G.ox=G.oy=G.c=0;resetTrace()};
-function setView(){
-  const v={x0:+$('#vx0').value,x1:+$('#vx1').value,y0:+$('#vy0').value,y1:+$('#vy1').value};
-  if(v.x1>v.x0&&v.y1>v.y0&&Object.values(v).every(Number.isFinite)){G.v=v;syncSlider()}
-}
-for(const id of['vx0','vx1','vy0','vy1']) $('#'+id).addEventListener('change',setView);
-$('#yfit').onclick=()=>{
-  const ys=[];for(let i=0;i<=400;i++){const y=f(G.v.x0+(G.v.x1-G.v.x0)*i/400)+G.c;if(y===y) ys.push(y)}
-  ys.push(G.c);ys.sort((a,b)=>a-b);
-  const lo=ys[Math.floor(ys.length*.02)],hi=ys[Math.ceil(ys.length*.98)-1],pad=Math.max(1,(hi-lo)*.12);
-  $('#vy0').value=+(lo-pad).toFixed(2);$('#vy1').value=+(hi+pad).toFixed(2);setView();
-};
 let raf=null,last=0;
 function stopPlay(){if(raf){cancelAnimationFrame(raf);raf=null;$('#play').classList.remove('on');$('#play').textContent='자동으로 움직이기'}}
 function step(ts){
   const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
   const[lo,hi]=tRange();let t=G.t+dt*(G.v.x1-G.v.x0)/10;
-  if(t>hi) t=lo;
-  setT(t);raf=requestAnimationFrame(step);
+  if(t>hi) setT(lo,false);else setT(t);
+  raf=requestAnimationFrame(step);
 }
 $('#play').onclick=()=>{if(raf) return stopPlay();last=0;$('#play').classList.add('on');$('#play').textContent='멈추기';raf=requestAnimationFrame(step)};
 
-renderDef();hint();syncSlider();boot();
+setPreset(PRESETS[0]);setMode('ext');boot();
 }
 </script>
 </body>
