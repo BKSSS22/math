@@ -100,10 +100,60 @@ button{cursor:pointer;touch-action:manipulation}
 .padnote{font-size:13px;color:var(--ink2);margin:10px 2px 0}
 @media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.subj{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.subj::-webkit-scrollbar{display:none}
+.sch{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink2);font-weight:500;font-size:16px;display:flex;align-items:center;gap:6px}
+.sch .n{font-size:12px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 16%,transparent);border-radius:999px;padding:1px 7px}
+.sch.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.subjpick{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.subjpick>span{color:var(--ink2);font-size:14px}
+#newsubj{display:flex;gap:6px;flex-wrap:wrap}
+#newsubj .sch.on{background:var(--sup);border-color:var(--sup);color:#fff}
+.lsub{font-size:15px;height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.list li{grid-template-columns:2.2em minmax(0,1fr) auto minmax(4em,auto) auto!important}
+@media(max-width:760px){
+  .top{padding:8px 12px;gap:8px}.top h1,.sync,.who{display:none}
+  .top{flex-wrap:nowrap}.tabs{overflow-x:auto;scrollbar-width:none;flex:0 1 auto}.tabs a{padding:6px 10px;min-height:40px;font-size:15px;white-space:nowrap;flex:none}.top .btn{margin-left:auto;min-height:40px;padding:4px 10px;flex:none}
+  .play.band{padding:10px 12px 12px;gap:10px}
+  .subj{margin-bottom:8px}.sch{min-height:40px;padding:0 13px;font-size:15px}
+  .meta{margin-bottom:8px;gap:8px}.meta b{font-size:16px}.meta .btn{min-height:40px;padding:4px 12px}
+  .card{height:clamp(130px,calc(100dvh - 530px),320px)}
+  .face{padding:14px;border-radius:16px}
+  .q{font-size:clamp(22px,6.2vw,32px)}.q.empty{font-size:16px}.q.short{font-size:clamp(40px,13vw,64px)}
+  #verdict{font-size:34px}#atext{font-size:22px}#yours{font-size:15px}#qsmall{display:none}
+  .ansbox{margin-top:10px;min-height:54px;padding:6px 16px}#ans{font-size:28px}
+  .pad{gap:8px}.pad button{height:clamp(46px,7.2dvh,62px);font-size:24px;border-radius:12px}
+  .padnote{display:none}
+  .play.figmode .lcol .card{height:clamp(208px,calc(100dvh - 470px),440px)}
+  .play.figmode .rcol .pad button{height:clamp(40px,6dvh,54px)}
+  .q.hasfig{font-size:15px;gap:4px}
+  .list li{grid-template-columns:2em minmax(0,1fr) auto!important;row-gap:6px}.list .lsub{grid-column:2;justify-self:start}.list .aa{text-align:left}
+}
+</style>
+<style>
+.play{align-items:stretch}
+.q.hasfig{display:flex;flex-direction:column;align-items:center;width:100%;height:100%;font-size:clamp(16px,1.6vw,23px);line-height:1.45;font-weight:500;gap:8px}
+.q.hasfig .qt{flex:none;max-width:52ch}
+.card.figcard .front{background-image:none}
+.qimg{flex:1 1 auto;min-height:0;width:100%;object-fit:contain}
+:root[data-theme=dark] .qimg{filter:invert(1) hue-rotate(180deg)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .qimg{filter:invert(1) hue-rotate(180deg)}}
+.list .tag{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:8px;white-space:nowrap}
+.q.short{font-size:clamp(52px,7vw,100px);line-height:1.1}
+.comb,.pw{white-space:nowrap}.pw sup{font-size:.6em;vertical-align:.75em;line-height:0;margin-left:.04em}.comb sub{font-size:.55em;vertical-align:-.3em;line-height:0}.comb sub:first-child{margin-right:.08em}.comb sub:last-child{margin-left:.05em}
+.lcol{display:flex;flex-direction:column}
+.lcol .card{flex:1 1 auto;height:auto;min-height:clamp(240px,38vh,420px);position:relative}
+.card .inner{position:absolute;inset:0;height:auto}
+.rcol{display:flex;flex-direction:column;gap:12px}
+.rcol .ansbox{margin-top:0}
+.rcol .pad{flex:1;grid-auto-rows:1fr}.rcol .pad button{height:auto;min-height:clamp(58px,9vh,92px)}
+@media(max-width:760px){.lcol .card{flex:none;min-height:0;height:clamp(130px,calc(100dvh - 530px),320px)}.rcol{gap:10px}.rcol .pad{flex:none;grid-auto-rows:auto}.rcol .pad button{min-height:0;height:clamp(46px,7.2dvh,62px)}}
+</style>
 <main id="main" hidden>
 <section id="v-cards" class="view">
   <div class="band play">
-    <div>
+    <div class="lcol">
+      <div class="subj" id="subj" role="group" aria-label="과목 선택"></div>
       <div class="meta">
         <b id="cpos">—</b><span id="cscore"></span><span class="sp"></span>
         <button class="btn" id="shuffle">섞기</button><button class="btn" id="restart">처음부터</button>
@@ -112,16 +162,15 @@ button{cursor:pointer;touch-action:manipulation}
         <div class="face front"><div class="q" id="qtext"></div></div>
         <div class="face back"><div id="verdict"></div><div id="atext"></div><div id="yours"></div><div id="qsmall"></div></div>
       </div></div>
-      <div class="ansbox"><span class="lab">내 답</span><output id="ans">&nbsp;</output></div>
     </div>
-    <div>
+    <div class="rcol">
+      <div class="ansbox"><span class="lab">내 답</span><output id="ans">&nbsp;</output></div>
       <div class="pad" id="pad">
         <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="bs" class="fn" aria-label="한 글자 지우기">⌫</button>
         <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="/">/</button>
         <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-">−</button>
         <button data-k="0">0</button><button data-k=".">.</button><button data-k="c" class="fn">지움</button><button data-k="ok" class="ok" id="okkey">확인</button>
       </div>
-      <p class="padnote">분수는 3/4처럼 입력해요. 값이 같으면 정답으로 처리해요(1/2 = 0.5).</p>
     </div>
   </div>
 
@@ -155,7 +204,8 @@ button{cursor:pointer;touch-action:manipulation}
 </style>
   <div class="band manage" id="manage" hidden>
     <h2>카드 만들기</h2>
-    <p class="sub">앞면에 문제를, 오른쪽에 숫자 정답을 적고 추가하세요. 언제든 더 넣을 수 있어요. 수식은 $x^2$처럼 $ 사이에 쓰면 예쁘게 보여요.</p>
+    <p class="sub">앞면에 문제를, 오른쪽에 숫자 정답을 적고 추가하세요. 언제든 더 넣을 수 있어요. 3H2, 5C2, 4P2, 2^10처럼 쓰면 자동으로 첨자가 붙어 보이고, 다른 수식은 $x^2$처럼 $ 사이에 쓰면 돼요.</p>
+    <div class="subjpick"><span>넣을 과목</span><div id="newsubj"></div></div>
     <form class="mk" id="mk">
       <label>앞면 (문제)<textarea id="nq" placeholder="예: 7 × 8 = ?"></textarea></label>
       <label>정답<input id="na" inputmode="decimal" autocomplete="off" placeholder="56"></label>
@@ -163,13 +213,12 @@ button{cursor:pointer;touch-action:manipulation}
     </form>
     <p class="err" id="mkerr"></p>
     <details class="bulk"><summary>여러 장 한꺼번에 붙여넣기</summary>
-      <p class="sub" style="margin:4px 0 8px">한 줄에 한 장씩, 문제와 정답 사이에 | 를 넣어요. 예: 12 × 12 = ? | 144</p>
+      <p class="sub" style="margin:4px 0 8px">위에서 고른 과목으로 들어가요. 한 줄에 한 장씩, 문제와 정답 사이에 | 를 넣어요. 예: 12 × 12 = ? | 144</p>
       <textarea id="bulk" placeholder="2^5 = ? | 32&#10;√81 = ? | 9"></textarea>
       <button class="add" id="bulkadd" type="button">모두 추가</button>
     </details>
     <div class="lh"><h3>카드 목록</h3><span id="count"></span></div>
     <ol class="list" id="list"></ol>
-    <p class="hintline">키보드가 있으면 숫자·Enter·Backspace로도 풀 수 있어요.</p>
   </div>
 </section>
 
@@ -334,6 +383,7 @@ function localStore(){
     onCards(cb){subs.cards.push(cb);cb(LSx.get('mc.cards',[]))},
     async addCards(list){put('cards',a=>a.concat(list))},
     async delCard(id){put('cards',a=>a.filter(c=>c.id!==id))},
+    async updateCard(id,patch){put('cards',a=>a.map(c=>c.id===id?{...c,...patch}:c))},
     onStudents(cb){subs.students.push(cb);cb(LSx.get('mc.students',[]))},
     async saveStudent(s){put('students',a=>[...a.filter(x=>x.code!==s.code),s])},
     async delStudent(code){put('students',a=>a.filter(x=>x.code!==code))},
@@ -363,8 +413,9 @@ async function fbStore(){
     },
     async logout(){await A.signOut(auth)},
     onCards(cb,err){F.onSnapshot(F.collection(db,'cards'),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),err)},
-    async addCards(list){const b=F.writeBatch(db);for(const c of list) b.set(F.doc(db,'cards',c.id),{q:c.q,a:c.a,t:c.t});await b.commit()},
+    async addCards(list){const b=F.writeBatch(db);for(const c of list) b.set(F.doc(db,'cards',c.id),c.marker?{marker:true,v:c.v}:{q:c.q,a:c.a,s:c.s||'',t:c.t});await b.commit()},
     delCard:id=>F.deleteDoc(F.doc(db,'cards',id)),
+    updateCard:(id,patch)=>F.updateDoc(F.doc(db,'cards',id),patch),
     onStudents(cb,err){F.onSnapshot(F.collection(db,'students'),s=>cb(s.docs.map(stu)),err)},
     saveStudent:s=>F.setDoc(F.doc(db,'students',s.code),{name:s.name,features:s.features,expires:F.Timestamp.fromMillis(s.expires),created:F.Timestamp.fromMillis(s.created||Date.now())}),
     delStudent:code=>F.deleteDoc(F.doc(db,'students',code)),
@@ -437,14 +488,78 @@ $('#tlogin').onclick=async()=>{
 };
 
 /* ---------- 암기카드 ---------- */
+/* 과목을 늘리려면 여기에 이름을 추가 */
+const SUBJECTS=['대수','확통','미적1'];
+/* 기본 카드: 선생님이 처음 로그인할 때 자동으로 등록돼요 (이미 있는 문제는 건너뜀) */
+const SEED_V=1;
+const SEED=[{"q": "3H2", "a": "6", "s": "확통", "id": "s1-061166ffc1", "t": 1}, {"q": "3H3", "a": "10", "s": "확통", "id": "s1-8420caa01e", "t": 2}, {"q": "3H4", "a": "15", "s": "확통", "id": "s1-f7e5e3ba03", "t": 3}, {"q": "3H5", "a": "21", "s": "확통", "id": "s1-36981e5a29", "t": 4}, {"q": "3H6", "a": "28", "s": "확통", "id": "s1-1efd46eae8", "t": 5}, {"q": "4H2", "a": "10", "s": "확통", "id": "s1-0571b81bbb", "t": 6}, {"q": "4H3", "a": "20", "s": "확통", "id": "s1-d277a63120", "t": 7}, {"q": "4H4", "a": "35", "s": "확통", "id": "s1-00e257201c", "t": 8}, {"q": "4H5", "a": "56", "s": "확통", "id": "s1-a023aa8833", "t": 9}, {"q": "4H6", "a": "84", "s": "확통", "id": "s1-41d3fb0d87", "t": 10}, {"q": "6C2", "a": "15", "s": "확통", "id": "s1-f3a1efcb14", "t": 11}, {"q": "7C2", "a": "21", "s": "확통", "id": "s1-ccf33aa9d8", "t": 12}, {"q": "8C2", "a": "28", "s": "확통", "id": "s1-20d8b33312", "t": 13}, {"q": "9C2", "a": "36", "s": "확통", "id": "s1-0bf90f6385", "t": 14}, {"q": "10C2", "a": "45", "s": "확통", "id": "s1-6190485537", "t": 15}, {"q": "6C3", "a": "20", "s": "확통", "id": "s1-2dc40ee295", "t": 16}, {"q": "7C3", "a": "35", "s": "확통", "id": "s1-49ecc684b8", "t": 17}, {"q": "8C3", "a": "56", "s": "확통", "id": "s1-e5c1baaf57", "t": 18}, {"q": "9C3", "a": "84", "s": "확통", "id": "s1-a3bbafee4b", "t": 19}, {"q": "10C3", "a": "120", "s": "확통", "id": "s1-f765583a29", "t": 20}, {"q": "8C4", "a": "70", "s": "확통", "id": "s1-6f4072caee", "t": 21}, {"q": "9C4", "a": "126", "s": "확통", "id": "s1-760e6bde76", "t": 22}, {"q": "10C4", "a": "210", "s": "확통", "id": "s1-4d37298503", "t": 23}, {"q": "2^4", "a": "16", "s": "확통", "id": "s1-27eac78242", "t": 24}, {"q": "2^5", "a": "32", "s": "확통", "id": "s1-34b5635b5f", "t": 25}, {"q": "2^6", "a": "64", "s": "확통", "id": "s1-71280ad2e4", "t": 26}, {"q": "2^7", "a": "128", "s": "확통", "id": "s1-8d627d4514", "t": 27}, {"q": "2^8", "a": "256", "s": "확통", "id": "s1-b6e88755e4", "t": 28}, {"q": "2^9", "a": "512", "s": "확통", "id": "s1-2a83997133", "t": 29}, {"q": "2^10", "a": "1024", "s": "확통", "id": "s1-e7423fd61c", "t": 30}, {"q": "11^2", "a": "121", "s": "대수", "id": "s1-52ffefbb38", "t": 31}, {"q": "12^2", "a": "144", "s": "대수", "id": "s1-05b1c9d470", "t": 32}, {"q": "13^2", "a": "169", "s": "대수", "id": "s1-f13b5362c6", "t": 33}, {"q": "14^2", "a": "196", "s": "대수", "id": "s1-acb71d8581", "t": 34}, {"q": "15^2", "a": "225", "s": "대수", "id": "s1-5bad81944f", "t": 35}, {"q": "16^2", "a": "256", "s": "대수", "id": "s1-b82a740f92", "t": 36}, {"q": "17^2", "a": "289", "s": "대수", "id": "s1-da950bdb28", "t": 37}, {"q": "18^2", "a": "324", "s": "대수", "id": "s1-3ebedcd256", "t": 38}, {"q": "19^2", "a": "361", "s": "대수", "id": "s1-54f37c99d4", "t": 39}, {"q": "20^2", "a": "400", "s": "대수", "id": "s1-ae5fa90cdb", "t": 40}, {"q": "21^2", "a": "441", "s": "대수", "id": "s1-c7ac906f53", "t": 41}, {"q": "22^2", "a": "484", "s": "대수", "id": "s1-9d480b4239", "t": 42}, {"q": "23^2", "a": "529", "s": "대수", "id": "s1-cf61c7ff58", "t": 43}, {"q": "24^2", "a": "576", "s": "대수", "id": "s1-1cf5c154e4", "t": 44}, {"q": "25^2", "a": "625", "s": "대수", "id": "s1-6bf847a877", "t": 45}, {"q": "□² + 4² = 5²", "a": "3", "s": "대수", "id": "s1-bf876b6e46", "t": 46}, {"q": "3² + □² = 5²", "a": "4", "s": "대수", "id": "s1-e97cc82f77", "t": 47}, {"q": "3² + 4² = □²", "a": "5", "s": "대수", "id": "s1-7443ccc72c", "t": 48}, {"q": "□² + 8² = 10²", "a": "6", "s": "대수", "id": "s1-dcf1dab02f", "t": 49}, {"q": "6² + □² = 10²", "a": "8", "s": "대수", "id": "s1-64887662b8", "t": 50}, {"q": "6² + 8² = □²", "a": "10", "s": "대수", "id": "s1-2a5756ee02", "t": 51}, {"q": "□² + 12² = 13²", "a": "5", "s": "대수", "id": "s1-e6aef18462", "t": 52}, {"q": "5² + □² = 13²", "a": "12", "s": "대수", "id": "s1-bf216a37e7", "t": 53}, {"q": "5² + 12² = □²", "a": "13", "s": "대수", "id": "s1-093fe0cf5a", "t": 54}, {"q": "□² + 12² = 15²", "a": "9", "s": "대수", "id": "s1-1e2aede07e", "t": 55}, {"q": "9² + □² = 15²", "a": "12", "s": "대수", "id": "s1-8583d67685", "t": 56}, {"q": "9² + 12² = □²", "a": "15", "s": "대수", "id": "s1-e923b22aef", "t": 57}, {"q": "□² + 15² = 17²", "a": "8", "s": "대수", "id": "s1-63fa90353b", "t": 58}, {"q": "8² + □² = 17²", "a": "15", "s": "대수", "id": "s1-ddc34e0ef7", "t": 59}, {"q": "8² + 15² = □²", "a": "17", "s": "대수", "id": "s1-171b4c8fe0", "t": 60}, {"q": "□² + 16² = 20²", "a": "12", "s": "대수", "id": "s1-c7c66c28fa", "t": 61}, {"q": "12² + □² = 20²", "a": "16", "s": "대수", "id": "s1-59a0d0c3f6", "t": 62}, {"q": "12² + 16² = □²", "a": "20", "s": "대수", "id": "s1-84fa9f7a56", "t": 63}, {"q": "이차함수와 x축으로 둘러싸인 넓이 [그림:area-quad-axis] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{3}$", "a": "6", "s": "미적1", "id": "s1-4ffba82cdf", "t": 64}, {"q": "이차함수와 직선으로 둘러싸인 넓이 [그림:area-quad-line] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{3}$", "a": "6", "s": "미적1", "id": "s1-e3c6d1509d", "t": 65}, {"q": "두 이차함수로 둘러싸인 넓이 [그림:area-two-quad] $S=\\dfrac{|a-a'|}{\\square}(\\beta-\\alpha)^{3}$", "a": "6", "s": "미적1", "id": "s1-f29cb52f77", "t": 66}, {"q": "삼차함수와 x축 (β에서 접함) [그림:area-cubic-axis] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{4}$", "a": "12", "s": "미적1", "id": "s1-7433aa3629", "t": 67}, {"q": "삼차함수와 접선 (α에서 접함) [그림:area-cubic-tangent] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{4}$", "a": "12", "s": "미적1", "id": "s1-35070d828e", "t": 68}, {"q": "이차함수와 두 접선 (접점 α, β) [그림:area-quad-two-tangents] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{3}$", "a": "12", "s": "미적1", "id": "s1-c3c77a21c2", "t": 69}, {"q": "사차함수와 두 점에서 접하는 직선 [그림:area-quartic-tangent] $S=\\dfrac{|a|}{\\square}(\\beta-\\alpha)^{5}$", "a": "30", "s": "미적1", "id": "s1-e9ccf39e61", "t": 70}, {"q": "□에 들어갈 수는? [그림:c3-1]", "a": "3", "s": "미적1", "id": "s1-ebf5458f8f", "t": 71}, {"q": "□에 들어갈 수는? [그림:c3-2]", "a": "5", "s": "미적1", "id": "s1-cb677b5522", "t": 72}, {"q": "□에 들어갈 수는? [그림:c3-3]", "a": "4", "s": "미적1", "id": "s1-362e1ea670", "t": 73}, {"q": "□에 들어갈 수는? [그림:c3-4]", "a": "5", "s": "미적1", "id": "s1-7662049003", "t": 74}, {"q": "대칭점의 x좌표는? [그림:c3-5]", "a": "3", "s": "미적1", "id": "s1-d09494b32d", "t": 75}, {"q": "□에 들어갈 수는? [그림:c3-6]", "a": "4", "s": "미적1", "id": "s1-a695b2dc24", "t": 76}, {"q": "□에 들어갈 수는? [그림:c3-7]", "a": "1", "s": "미적1", "id": "s1-2cd5b10dc8", "t": 77}, {"q": "□에 들어갈 수는? [그림:c3-8]", "a": "-3", "s": "미적1", "id": "s1-a4beaef82a", "t": 78}, {"q": "□에 들어갈 수는? [그림:c3-9]", "a": "3", "s": "미적1", "id": "s1-a2689bcb53", "t": 79}, {"q": "□에 들어갈 수는? [그림:c3-10]", "a": "-3", "s": "미적1", "id": "s1-09ce72f751", "t": 80}, {"q": "□에 들어갈 수는? [그림:q4-1]", "a": "3", "s": "미적1", "id": "s1-750c812b67", "t": 81}, {"q": "□에 들어갈 수는? [그림:q4-2]", "a": "9", "s": "미적1", "id": "s1-41ca754f86", "t": 82}, {"q": "□에 들어갈 수는? [그림:q4-3]", "a": "4", "s": "미적1", "id": "s1-42d039f672", "t": 83}, {"q": "□에 들어갈 수는? [그림:q4-4]", "a": "3", "s": "미적1", "id": "s1-3583646dc8", "t": 84}, {"q": "x=1에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:ct-1]", "a": "4", "s": "미적1", "id": "s1-86b669ffce", "t": 85}, {"q": "x=−1에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:ct-2]", "a": "5", "s": "미적1", "id": "s1-be12deb6db", "t": 86}, {"q": "x=1에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:ct-3]", "a": "-5", "s": "미적1", "id": "s1-9e594cf4bf", "t": 87}, {"q": "x=0에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:ct-4]", "a": "6", "s": "미적1", "id": "s1-a434f89ffc", "t": 88}, {"q": "x=0에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:cs-1]", "a": "6", "s": "미적1", "id": "s1-5a06e8386b", "t": 89}, {"q": "x=−1에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:cs-2]", "a": "5", "s": "미적1", "id": "s1-5a3d66c2b4", "t": 90}, {"q": "x=5에서의 접선이 곡선과 다시 만나는 점의 x좌표는? [그림:cs-3]", "a": "-1", "s": "미적1", "id": "s1-34248b3337", "t": 91}];
+
 let cards=[],order=[],idx=0,phase='ask',input='',right=0,tried=0,cardsOn=false;
+let SEL=LSx.get('mc.subj',[]);if(!Array.isArray(SEL)) SEL=[];SEL=SEL.filter(x=>SUBJECTS.includes(x));
+let NEWS=LSx.get('mc.newsubj',SUBJECTS[0]);if(!SUBJECTS.includes(NEWS)) NEWS=SUBJECTS[0];
+const deck=()=>SEL.length?cards.filter(c=>SEL.includes(c.s)):cards;
+function shuffleDeck(){
+  order=deck().map(c=>c.id);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  idx=0;phase='ask';input='';right=tried=0;renderCard();
+}
+function chip(box,label,val,on,n){
+  const b=document.createElement('button');b.type='button';b.className='sch'+(on?' on':'');b.dataset.s=val;b.textContent=label;
+  if(n!=null){const c=document.createElement('span');c.className='n';c.textContent=n;b.append(c)}
+  box.append(b);
+}
+function renderSubj(){
+  const box=$('#subj');box.textContent='';
+  chip(box,'전체','',!SEL.length,cards.length);
+  for(const s of SUBJECTS) chip(box,s,s,SEL.includes(s),cards.filter(c=>c.s===s).length);
+  const nb=$('#newsubj');nb.textContent='';
+  for(const s of SUBJECTS) chip(nb,s,s,s===NEWS);
+}
+$('#subj').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b) return;
+  const v=b.dataset.s;
+  SEL=!v?[]:SEL.includes(v)?SEL.filter(x=>x!==v):[...SEL,v];
+  LSx.set('mc.subj',SEL);renderSubj();renderList();shuffleDeck();
+});
+$('#newsubj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;NEWS=b.dataset.s;LSx.set('mc.newsubj',NEWS);renderSubj()});
 function syncOrder(){
-  const ids=new Set(cards.map(c=>c.id));
+  const d=deck(),ids=new Set(d.map(c=>c.id));
   order=order.filter(i=>ids.has(i));
-  for(const c of cards) if(!order.includes(c.id)) order.push(c.id);
+  for(const c of d) if(!order.includes(c.id)) order.push(c.id);
   if(idx>=order.length) idx=Math.max(0,order.length-1);
 }
 const cur=()=>cards.find(c=>c.id===order[idx]);
+function setQ(el,t,withFig=true){
+  el.textContent='';
+  let txt=String(t),fig='';
+  const fm=txt.match(/\[그림:([\w.-]+)\]/);
+  if(fm){fig=fm[1];txt=(txt.slice(0,fm.index)+' '+txt.slice(fm.index+fm[0].length)).trim()}
+  const box=document.createElement('div');box.className='qt';
+  txt.split(/(\$\$[^$]*\$\$|\$[^$]*\$)/).forEach((p,i)=>{
+    if(i%2){box.append(p);return}
+    let last=0;
+    p.replace(/(\d+)\s*([HCP])\s*(\d+)|(\d+)\^\{?(-?\d+)\}?/g,(m,a,b,c,d,e,off)=>{
+      box.append(p.slice(last,off));
+      const w=document.createElement('span');
+      if(a){
+        w.className='comb';
+        const s1=document.createElement('sub');s1.textContent=a;
+        const s2=document.createElement('sub');s2.textContent=c;
+        w.append(s1,b,s2);
+      }else{
+        w.className='pw';
+        const sp=document.createElement('sup');sp.textContent=e;
+        w.append(d,sp);
+      }
+      box.append(w);last=off+m.length;return m;
+    });
+    box.append(p.slice(last));
+  });
+  el.append(box);math(box);
+  el.classList.toggle('hasfig',!!(fig&&withFig));
+  if(fig&&withFig){const im=document.createElement('img');im.className='qimg';im.alt='문제 그림';im.src='img/'+(fig.endsWith('.svg')||fig.endsWith('.png')?fig:fig+'.svg');el.append(im)}
+  return fig;
+}
 function math(el){if(window.renderMathInElement) try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
 function renderCard(){
   syncOrder();
@@ -452,8 +567,12 @@ function renderCard(){
   $('#card').classList.toggle('flip',phase==='res'&&!!c);
   $('#cpos').textContent=order.length?`${idx+1} / ${order.length}`:'카드 없음';
   $('#cscore').textContent=tried?`맞힘 ${right} / ${tried}`:'';
-  if(!c){q.textContent=ROLE==='teacher'?'아직 카드가 없어요.\n아래 ‘카드 만들기’에서 첫 문제를 추가하세요.':'아직 카드가 없어요.';q.classList.add('empty')}
-  else{q.textContent=c.q;q.classList.remove('empty');math(q)}
+  q.classList.remove('short');
+  if(!c&&cards.length){q.textContent='선택한 과목에 카드가 없어요.';q.classList.add('empty')}
+  else if(!c){q.textContent=ROLE==='teacher'?'아직 카드가 없어요.\n아래 ‘카드 만들기’에서 첫 문제를 추가하세요.':'아직 카드가 없어요.';q.classList.add('empty')}
+  else{const hf=setQ(q,c.q);q.classList.remove('empty');q.classList.toggle('short',!hf&&String(c.q).replace(/\s/g,'').length<=8)}
+  document.querySelector('.play').classList.toggle('figmode',!!c&&/\[그림:/.test(c.q));
+  $('#card').classList.toggle('figcard',!!c&&/\[그림:/.test(c.q));
   $('#ans').textContent=input||' ';
   $('#okkey').textContent=phase==='res'?'다음':'확인';
 }
@@ -474,7 +593,7 @@ function submit(){
   const v=$('#verdict'); v.textContent=ok?'정답!':'아쉬워요'; v.className=ok?'ok':'no';
   $('#atext').textContent='정답  '+c.a;
   $('#yours').textContent=ok?'':'입력한 답  '+input;
-  const qs=$('#qsmall'); qs.textContent=c.q; math(qs);
+  setQ($('#qsmall'),c.q,false);
   phase='res'; renderCard();
 }
 function next(){phase='ask';input='';idx=order.length?(idx+1)%order.length:0;renderCard()}
@@ -500,18 +619,21 @@ addEventListener('keydown',e=>{
   else return;
   e.preventDefault();
 });
-$('#shuffle').onclick=()=>{syncOrder();for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}idx=0;phase='ask';input='';right=tried=0;renderCard()};
+$('#shuffle').onclick=shuffleDeck;
 $('#restart').onclick=()=>{order=[];idx=0;phase='ask';input='';right=tried=0;renderCard()};
 function renderList(){
   const ul=$('#list'); ul.textContent='';
-  $('#count').textContent=cards.length+'장';
-  cards.forEach((c,i)=>{
+  const d=deck();
+  $('#count').textContent=d.length+'장'+(SEL.length?` (${SEL.join(', ')})`:' (전체)');
+  d.forEach((c,i)=>{
     const li=document.createElement('li');
     const n=document.createElement('span');n.className='n';n.textContent=i+1;
-    const q=document.createElement('span');q.className='qq';q.textContent=c.q;
+    const q=document.createElement('span');q.className='qq';if(setQ(q,c.q,false)){const t=document.createElement('span');t.className='tag';t.textContent='그림';q.append(t)}
+    const sel=document.createElement('select');sel.className='lsub';sel.dataset.id=c.id;sel.setAttribute('aria-label','과목 바꾸기');
+    for(const sv of ['',...SUBJECTS]){const o=document.createElement('option');o.value=sv;o.textContent=sv||'과목 없음';if((c.s||'')===sv) o.selected=true;sel.append(o)}
     const a=document.createElement('span');a.className='aa';a.textContent=c.a;
-    const d=document.createElement('button');d.className='del';d.textContent='삭제';d.dataset.id=c.id;
-    li.append(n,q,a,d);ul.append(li);
+    const del=document.createElement('button');del.className='del';del.textContent='삭제';del.dataset.id=c.id;
+    li.append(n,q,sel,a,del);ul.append(li);
   });
 }
 function arm(b,label,ms=3000){
@@ -525,9 +647,13 @@ $('#list').addEventListener('click',async e=>{
   if(!arm(b,'정말 삭제')) return;
   try{await STORE.delCard(b.dataset.id)}catch(err){$('#mkerr').textContent='삭제하지 못했어요.'}
 });
+$('#list').addEventListener('change',async e=>{
+  const sl=e.target.closest('.lsub');if(!sl||ROLE!=='teacher') return;
+  try{await STORE.updateCard(sl.dataset.id,{s:sl.value})}catch(err){$('#mkerr').textContent='과목을 바꾸지 못했어요.'}
+});
 async function addCards(list){
   const base=Date.now();
-  const docs=list.map((r,i)=>({id:'c'+(base+i).toString(36)+Math.random().toString(36).slice(2,6),q:r.q,a:r.a,t:base+i}));
+  const docs=list.map((r,i)=>({id:'c'+(base+i).toString(36)+Math.random().toString(36).slice(2,6),q:r.q,a:r.a,s:NEWS,t:base+i}));
   try{await STORE.addCards(docs);return true}
   catch(e){$('#mkerr').textContent='저장하지 못했어요. 인터넷 연결과 로그인 상태를 확인해 주세요.';return false}
 }
@@ -545,10 +671,29 @@ $('#bulkadd').onclick=async()=>{
   $('#mkerr').textContent='';
   if(await addCards(rows)) $('#bulk').value='';
 };
-function refresh(){renderList();renderCard()}
+function refresh(){renderSubj();renderList();renderCard()}
+let seedChecked=false;
+async function seedCards(list){
+  if(list.some(c=>c.id==='_seed'&&(c.v||0)>=SEED_V)) return;
+  const nq=x=>String(x).replace(/\s/g,'');
+  const byQ=new Map(list.filter(c=>!c.marker).map(c=>[nq(c.q),c]));
+  const add=[];let moved=0;
+  for(const c of SEED){
+    const ex=byQ.get(nq(c.q));
+    if(!ex) add.push(c);
+    else if(ex.s!==c.s){try{await STORE.updateCard(ex.id,{s:c.s});moved++}catch(e){}}
+  }
+  try{
+    await STORE.addCards([...add,{id:'_seed',marker:true,v:SEED_V}]);
+    if(add.length||moved) $('#sync').textContent=`기본 카드 ${add.length}장을 넣었어요`+(moved?` · ${moved}장 과목 정리`:'');
+  }catch(e){seedChecked=false}
+}
 function startCards(){
   if(cardsOn) return; cardsOn=true; renderCard();
-  STORE.onCards(list=>{cards=list.slice().sort((a,b)=>(a.t||0)-(b.t||0));refresh()},
+  STORE.onCards(list=>{
+      if(ROLE==='teacher'&&!seedChecked){seedChecked=true;seedCards(list)}
+      cards=list.filter(c=>!c.marker).sort((a,b)=>(a.t||0)-(b.t||0));refresh();
+    },
     ()=>{$('#qtext').textContent='카드를 불러오지 못했어요. 사용 기간이나 허용된 기능을 확인해 주세요.'});
 }
 
