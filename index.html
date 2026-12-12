@@ -343,20 +343,21 @@ button{cursor:pointer;touch-action:manipulation}
       <div class="seg wrap" id="toolseg"><button data-t="draw" hidden>그리기</button><button data-t="pan">화면 이동</button><button data-t="act" class="on" id="actbtn">구간 이동</button><button data-t="graph">그래프 이동</button><button data-t="axis">x축 이동</button></div>
 
 
+      <div id="extshow"><div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="omax">최댓값</button><button class="tgl on" type="button" data-g="omin">최솟값</button></div></div></div>
+      <div id="intshow"><div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="area">넓이 색칠</button><button class="tgl" type="button" data-g="val">정적분 값</button></div></div></div>
+      <div id="playbox">
+        <button class="playb" id="play" type="button" style="width:100%;margin-top:8px">자동으로 움직이기</button>
+        <div class="row" style="margin-top:8px"><span>속도</span><div class="seg" id="spdseg" style="flex:1"><button data-s="0.25">아주 느림</button><button data-s="0.5">느림</button><button data-s="1" class="on">보통</button><button data-s="2">빠름</button></div></div>
+      </div>
       <div id="extbox">
-        <div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="omax">최댓값</button><button class="tgl on" type="button" data-g="omin">최솟값</button></div></div>
         <h3>g(t) 그래프</h3>
         <div class="seg wrap" id="selseg" style="margin-top:8px"><button data-q="off" class="on">끄기</button><button data-q="max">최댓값</button><button data-q="min">최솟값</button><button data-q="a">왼쪽 끝</button><button data-q="b">오른쪽 끝</button></div>
       </div>
-
       <div id="intbox">
-        <div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="area">넓이 색칠</button><button class="tgl" type="button" data-g="val">정적분 값</button></div></div>
-        <div class="optrow" style="margin-top:8px"><span>g(t) 그래프</span><div class="tgls"><button class="tgl" type="button" data-g="itrace" id="itbtn">그리기</button></div></div>
+        <div class="optrow"><span>g(t) 그래프</span><div class="tgls"><button class="tgl" type="button" data-g="itrace" id="itbtn">그리기</button></div></div>
       </div>
-
       <div id="tracebox">
-        <div class="gdef" id="gdef"></div>
-        <div class="row2" style="margin-top:8px"><button class="btn" id="tfull" type="button">전체 한 번에</button><button class="btn" id="tclear" type="button">g(t) 지우기</button></div>
+        <div class="row2"><button class="btn" id="tfull" type="button">전체 한 번에</button><button class="btn" id="tclear" type="button">g(t) 지우기</button></div>
       </div>
 
       <div id="ivbox">
@@ -366,8 +367,6 @@ button{cursor:pointer;touch-action:manipulation}
           <div class="row" id="lenrow" style="margin-top:12px"><span>길이</span><button class="step" id="lminus" type="button" aria-label="구간 줄이기">−</button><input id="ilen" type="number" step="0.2" min="0.2" aria-label="구간 길이"><button class="step" id="lplus" type="button" aria-label="구간 늘리기">+</button><b id="ilenpi" style="font-size:18px"></b></div>
           <div class="ivshow" id="ivshow"></div>
           <div class="tr" style="margin-top:8px"><span id="tlab">t =</span><b id="tval">0</b><input type="range" id="tr" step="any" aria-label="변수 값"></div>
-          <button class="playb" id="play" type="button" style="width:100%;margin-top:8px">자동으로 움직이기</button>
-          <div class="row" style="margin-top:8px"><span>속도</span><div class="seg" id="spdseg" style="flex:1"><button data-s="0.25">아주 느림</button><button data-s="0.5">느림</button><button data-s="1" class="on">보통</button><button data-s="2">빠름</button></div></div>
           <div class="lab2" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)">양 끝 이름 정하기</div>
           <div class="lab2">변수</div><div class="nchips" id="varchips"></div>
           <div class="lab2" id="llab">왼쪽 끝 (변수에 더하는 값)</div><div class="nchips" id="lchips"></div>
@@ -381,9 +380,9 @@ button{cursor:pointer;touch-action:manipulation}
 
       <div id="tanbox">
         <h3>접선 긋는 점</h3>
-        <div class="seg" id="tkseg" style="margin-top:8px"><button data-k="on" class="on">곡선 위의 점</button><button data-k="out">곡선 밖의 점</button></div>
+        <div class="seg wrap" id="tkseg" style="margin-top:8px"><button data-k="on" class="on">곡선 위의 점</button><button data-k="out">곡선 밖의 점</button><button data-k="ap">밖의 점 + 곡선 위의 점 (직선 AP)</button></div>
         <h3>표시</h3>
-        <div class="tg"><label><input type="checkbox" id="ocount" checked>접점 개수 (그래프 왼쪽 위)</label><label><input type="checkbox" id="oslope">접선의 기울기 값</label><label id="crosslab"><input type="checkbox" id="ocross" checked>곡선과 다시 만나는 점</label></div>
+        <div class="tg"><label><input type="checkbox" id="ocount" checked><span id="countlab">교점 개수 (그래프 왼쪽 위)</span></label><label><input type="checkbox" id="oslope">접선의 기울기 값</label><label id="crosslab"><input type="checkbox" id="ocross" checked>곡선과 다시 만나는 점</label></div>
         <div class="row" style="margin-top:6px"><span>접점</span><input class="nm" id="pname" placeholder="P" aria-label="접점 이름"><span id="qlab" hidden>밖의 점</span><input class="nm" id="qname" placeholder="A" aria-label="곡선 밖의 점 이름" hidden></div>
       </div>
 
@@ -400,6 +399,7 @@ button{cursor:pointer;touch-action:manipulation}
       </div>
 
       <button class="btn" id="reset" type="button">그래프·x축 위치 되돌리기</button>
+      <div class="gdef" id="gdef"></div>
     </aside>
   </div>
 </section>
@@ -1164,6 +1164,12 @@ function tanFrom(qx,qv){
   const H=x=>{const y=f(x);return y===y?y+fpd(x)*(qx-x)-qv:NaN};
   return rootsOf(H,G.v.x0-sp,G.v.x1+sp,3000,sc*2e-5).filter(r=>Number.isFinite(f(r)));
 }
+function crossCount(p,fp,m){
+  const sp=G.v.x1-G.v.x0,sc=G.v.y1-G.v.y0,d=x=>f(x)-(fp+m*(x-p));
+  const pts=[p];
+  for(const r of rootsOf(d,G.v.x0-sp,G.v.x1+sp,3000,sc*2e-5)) if(!pts.some(q=>Math.abs(q-r)<sp/200)) pts.push(r);
+  return pts.length;
+}
 function touchCount(p,fp,m){
   const sp=G.v.x1-G.v.x0,sc=G.v.y1-G.v.y0,d=x=>f(x)-(fp+m*(x-p));
   const rs=rootsOf(d,G.v.x0-sp,G.v.x1+sp,3000,sc*2e-5);
@@ -1410,9 +1416,32 @@ function draw(){
     ctx.beginPath();ctx.arc(X(qx),SY(qv),22,0,7);ctx.fillStyle=alpha(C.acc,.1);ctx.fill();
     dot(X(qx),SY(qv),9,C.bg,C.acc,4);label(qn,X(qx)+16,SY(qv)+22,C.acc,C.bg,'left',true,21);
   }
+  if(G.mode==='tan'&&G.tk==='ap'){
+    const qx=G.qx,qv=G.qv,p=G.p,fp=f(p);
+    const nm=$('#pname').value.trim()||'P',qn=$('#qname').value.trim()||'A';
+    if(fp===fp){
+      const sp=x1-x0,sc=y1-y0,vert=Math.abs(p-qx)<sp*1e-4;
+      ctx.strokeStyle=C.sup;ctx.lineWidth=2.6;ctx.beginPath();
+      let pts=[p];
+      if(vert){ctx.moveTo(X(p),0);ctx.lineTo(X(p),H)}
+      else{
+        const m=(fp-qv)/(p-qx),L=x=>qv+m*(x-qx);
+        ctx.moveTo(0,SY(L(x0)));ctx.lineTo(W,SY(L(x1)));
+        for(const r of rootsOf(x=>f(x)-L(x),x0-sp,x1+sp,3000,sc*2e-5)) if(!pts.some(q=>Math.abs(q-r)<sp/200)) pts.push(r);
+        if(G.slope) label('기울기 '+fmt(m),X(p)+14,SY(fp)+24,C.sup,C.bg,'left');
+      }
+      ctx.stroke();
+      for(const r of pts) if(Math.abs(r-p)>sp/200){const y=f(r);dot(X(r),SY(y),8,C.bg,C.acc,3.5)}
+      tcount=pts.length;
+      ctx.beginPath();ctx.arc(X(p),SY(fp),22,0,7);ctx.fillStyle=alpha(C.ink,.07);ctx.fill();
+      dot(X(p),SY(fp),8,C.ink,C.bg,3);label(nm,X(p)+14,SY(fp)-20,C.ink,C.bg,'left',true,20);
+    }
+    ctx.beginPath();ctx.arc(X(qx),SY(qv),22,0,7);ctx.fillStyle=alpha(C.acc,.1);ctx.fill();
+    dot(X(qx),SY(qv),9,C.bg,C.acc,4);label(qn,X(qx)+16,SY(qv)+22,C.acc,C.bg,'left',true,21);
+  }
   if(G.mode==='tan'&&G.tk==='on'){
     const p=G.p,fp=f(p),m=slope(p);
-    if(fp===fp&&Number.isFinite(m)) tcount=touchCount(p,fp,m);
+    if(fp===fp&&Number.isFinite(m)) tcount=crossCount(p,fp,m);
     if(fp===fp&&Number.isFinite(m)){
       const L=x=>fp+m*(x-p);
       ctx.strokeStyle=C.sup;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(0,SY(L(x0)));ctx.lineTo(W,SY(L(x1)));ctx.stroke();
@@ -1435,7 +1464,7 @@ function draw(){
     }
   }
   const gc=$('#gcount');
-  if(G.mode==='tan'&&G.count&&tcount!=null){gc.hidden=false;gc.textContent=`접점 ${tcount}개`;$('#ghint').hidden=true}
+  if(G.mode==='tan'&&G.count&&tcount!=null){gc.hidden=false;gc.textContent=`${G.tk==='out'?'접점':'교점'} ${tcount}개`;$('#ghint').hidden=true}
   else{gc.hidden=true;$('#ghint').hidden=false}
   if(ival){
     ctx.font="italic 700 17px 'Times New Roman',serif";ctx.textBaseline='middle';ctx.textAlign='center';
@@ -1519,7 +1548,10 @@ $('#galbody').addEventListener('click',e=>{
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderDef(){
   const L=escH(nameL()),R=escH(nameR());
-  $('#extbox').hidden=G.mode!=='ext'||G.kind==='none';$('#intbox').hidden=G.mode!=='int'||G.kind==='none';$('#tracebox').hidden=!['ext','int'].includes(G.mode)||G.kind==='none';
+  const iv1=G.kind!=='none'&&G.kind!=='between';
+  $('#extshow').hidden=$('#extbox').hidden=G.mode!=='ext'||!iv1;$('#intshow').hidden=$('#intbox').hidden=G.mode!=='int'||!iv1;
+  $('#tracebox').hidden=$('#gdef').hidden=!['ext','int'].includes(G.mode)||!iv1;
+  $('#playbox').hidden=!(((G.mode==='ext'||G.mode==='int')&&iv1)||(G.mode==='area2'&&G.kind==='both'));
   for(const b of $('#selseg').children){
     if(b.dataset.q==='a'){b.textContent=`f(${nameL()})`;b.hidden=G.kind==='left'}
     if(b.dataset.q==='b'){b.textContent=`f(${nameR()})`;b.hidden=G.kind==='right'}
@@ -1532,10 +1564,10 @@ function renderDef(){
   $('#gdef').innerHTML=h;
 }
 const ACTNAME={ext:'구간 이동',int:'구간 이동',tan:'접점 이동',cross:'그래프 이동',area2:'그래프 이동'};
-const actName=()=>G.mode==='tan'&&G.tk==='out'?'점 이동':ACTNAME[G.mode];
+const actName=()=>G.mode==='tan'&&G.tk==='out'?'점 이동':G.mode==='tan'&&G.tk==='ap'?'점 이동':ACTNAME[G.mode];
 const HINT={act:'',pan:'끌어서 화면을 옮겨요',graph:'끌어서 그래프를 옮겨요',axis:'위아래로 끌어 x축을 옮겨요',draw:'곡선을 그려요'};
 function hint(){
-  const a=G.tool==='act'?(isMulti()?'그래프를 눌러 고르고 끌어서 옮겨요':G.mode==='tan'?(G.tk==='out'?'끌어서 곡선 밖의 점을 옮겨요':'끌어서 접점을 옮겨요'):'끌어서 구간을 옮겨요'):HINT[G.tool];
+  const a=G.tool==='act'?(isMulti()?'그래프를 눌러 고르고 끌어서 옮겨요':G.mode==='tan'?(G.tk==='ap'?'P를 끌어 곡선을 따라 움직여요 · A 근처를 끌면 A가 옮겨져요':G.tk==='out'?'끌어서 곡선 밖의 점을 옮겨요':'끌어서 접점을 옮겨요'):'끌어서 구간을 옮겨요'):HINT[G.tool];
   $('#ghint').textContent=a+' · 두 손가락으로 확대·축소'+(G.pre.id==='hand'&&G.pen&&G.tool!=='draw'?' · 펜은 그리기':'');
 }
 function setTool(t){
@@ -1635,7 +1667,7 @@ $('#pname').addEventListener('input',req);$('#qname').addEventListener('input',r
 $('#tkseg').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b) return;
   G.tk=b.dataset.k;for(const x of $('#tkseg').children) x.classList.toggle('on',x===b);
-  const out=G.tk==='out';$('#crosslab').hidden=out;$('#qlab').hidden=$('#qname').hidden=!out;
+  const out=G.tk!=='on';$('#crosslab').hidden=out;$('#countlab').textContent=(G.tk==='out'?'접점':'교점')+' 개수 (그래프 왼쪽 위)';$('#qlab').hidden=$('#qname').hidden=!out;
   if(out&&(G.qx<G.v.x0||G.qx>G.v.x1)){G.qx=(G.v.x0+G.v.x1)/2;G.qv=G.v.y0+(G.v.y1-G.v.y0)*.18-G.c}
   $('#actbtn').textContent=actName();hint();req();
 });
@@ -1697,7 +1729,7 @@ cv.addEventListener('pointerdown',e=>{
     G.list.forEach((c,i)=>{const d=Math.abs(SY(evalC(c,x))-py);if(d<bd){bd=d;bi=i}});
     if(bi!==G.sel){G.sel=bi;renderMList()}
   }
-  if(act==='act'&&G.mode==='tan') act=G.tk==='out'?'q':'tan';
+  if(act==='act'&&G.mode==='tan') act=G.tk==='out'?'q':G.tk==='ap'?(Math.hypot(X(G.qx)-px,SY(G.qv)-py)<34?'q':'tan'):'tan';
   if(act==='act') act=G.kind==='none'?'pan':'move';
   if(act==='draw'&&G.pre.id!=='hand') act='move';
   const cs=G.list[G.sel]||{ox:0,oy:0};
