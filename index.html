@@ -287,6 +287,7 @@ button{cursor:pointer;touch-action:manipulation}
 .nchip.num{font-family:inherit;font-style:normal;font-size:16px;min-width:46px}
 .ivshow{margin-top:12px;text-align:center;font:italic 600 24px 'Times New Roman',serif;color:var(--acc);background:var(--bg2);border-radius:12px;padding:8px}
 #cl,#cr{width:88px}
+#spdseg button{font-size:14px;padding:0 4px;min-height:42px;white-space:nowrap}
 .nchip{min-height:42px;padding:0 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-family:'Times New Roman',serif;font-style:italic;font-size:18px;color:var(--ink)}
 .nchip.on{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}
 .mchips{display:flex;flex-direction:column;gap:6px}
@@ -342,17 +343,19 @@ button{cursor:pointer;touch-action:manipulation}
         <h3>구간</h3>
         <div class="seg wrap" id="kindseg" style="margin-top:8px"><button data-k="between" hidden>교점 사이</button><button data-k="none">구간 없음</button><button data-k="both" class="on">양 끝 있음</button><button data-k="right">오른쪽 ∞</button><button data-k="left">왼쪽 −∞</button></div>
         <div id="ivset">
-          <div class="lab2">변수</div><div class="nchips" id="varchips"></div>
-          <div class="lab2" id="llab">왼쪽 끝 (변수에 더하는 값)</div><div class="nchips" id="lchips"></div>
-          <div class="lab2" id="rlab">오른쪽 끝 (변수에 더하는 값)</div><div class="nchips" id="rchips"></div>
           <div class="row" id="lenrow" style="margin-top:12px"><span>길이</span><button class="step" id="lminus" type="button" aria-label="구간 줄이기">−</button><input id="ilen" type="number" step="0.2" min="0.2" aria-label="구간 길이"><button class="step" id="lplus" type="button" aria-label="구간 늘리기">+</button><b id="ilenpi" style="font-size:18px"></b></div>
-          <details class="vw" id="cbox"><summary>직접 입력 (원하는 글자·숫자)</summary>
-            <div class="row"><span id="clab">왼쪽</span><input class="nm" id="cl" placeholder="α" autocomplete="off" aria-label="왼쪽 끝 이름"><span id="crlab">오른쪽</span><input class="nm" id="cr" placeholder="β" autocomplete="off" aria-label="오른쪽 끝 이름"></div>
-            <p class="note" style="margin-top:6px">적은 그대로 양 끝 이름이 돼요. 둘 다 숫자(예: 1, 7/2)면 그 자리로 구간을 옮겨요. 위의 변수나 더하는 값을 누르면 직접 입력은 꺼져요.</p>
-          </details>
           <div class="ivshow" id="ivshow"></div>
           <div class="tr" style="margin-top:8px"><span id="tlab">t =</span><b id="tval">0</b><input type="range" id="tr" step="any" aria-label="변수 값"></div>
           <button class="playb" id="play" type="button" style="width:100%;margin-top:8px">자동으로 움직이기</button>
+          <div class="row" style="margin-top:8px"><span>속도</span><div class="seg" id="spdseg" style="flex:1"><button data-s="0.25">아주 느림</button><button data-s="0.5">느림</button><button data-s="1" class="on">보통</button><button data-s="2">빠름</button></div></div>
+          <div class="lab2" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line)">양 끝 이름 정하기</div>
+          <div class="lab2">변수</div><div class="nchips" id="varchips"></div>
+          <div class="lab2" id="llab">왼쪽 끝 (변수에 더하는 값)</div><div class="nchips" id="lchips"></div>
+          <div class="lab2" id="rlab">오른쪽 끝 (변수에 더하는 값)</div><div class="nchips" id="rchips"></div>
+          <details class="vw" id="cbox"><summary>직접 입력 (원하는 글자·숫자)</summary>
+            <div class="row"><span id="clab">왼쪽</span><input class="nm" id="cl" placeholder="α" autocomplete="off" aria-label="왼쪽 끝 이름"><span id="crlab">오른쪽</span><input class="nm" id="cr" placeholder="β" autocomplete="off" aria-label="오른쪽 끝 이름"></div>
+            <p class="note" style="margin-top:6px">적은 그대로 양 끝 이름이 돼요. 둘 다 숫자(예: 1, 7/2)면 그 자리로 구간을 옮겨요. 변수나 더하는 값을 누르면 직접 입력은 꺼져요.</p>
+          </details>
         </div>
       </div>
 
@@ -978,7 +981,7 @@ const PRESETS=[
   {g:'정규분포',id:'nor',name:'정규분포 곡선',f:x=>Math.exp(-x*x/2)/SQ2PI,v:[-4.2,4.2,-0.12,0.74],L:1,t:-0.5}
 ];
 const G={mode:'ext',pre:PRESETS[0],fn:null,v:{x0:-3,x1:3,y0:-4.5,y1:4.5},L:2,t:0,ox:0,oy:0,c:0,p:1,
-  axis:'xy',grid:true,tool:'act',kind:'both',labR:null,cust:false,cL:'',cR:'',cNum:false,cNumT:NaN,tk:'on',list:[],sel:0,ord:0,cc:true,xax:false,a2val:true,kindBy:{ext:'both',int:'both',area2:'between'},qx:0,qv:-2,count:true,vr:'t',lo:0,hi:2,loTxt:null,hiTxt:null,pen:false,q:'off',omax:true,omin:true,area:true,val:false,itrace:false,slope:false,cross:true};
+  axis:'xy',grid:true,tool:'act',kind:'both',labR:null,spd:1,cust:false,cL:'',cR:'',cNum:false,cNumT:NaN,tk:'on',list:[],sel:0,ord:0,cc:true,xax:false,a2val:true,kindBy:{ext:'both',int:'both',area2:'between'},qx:0,qv:-2,count:true,vr:'t',lo:0,hi:2,loTxt:null,hiTxt:null,pen:false,q:'off',omax:true,omin:true,area:true,val:false,itrace:false,slope:false,cross:true};
 try{G.fn=compile($('#fx').value)}catch(e){}
 const N=1500;let HD=new Float64Array(N).fill(NaN),hx0=0,hx1=1,hasHand=false;
 function fHand(x){
@@ -1763,10 +1766,11 @@ let raf=null,last=0;
 function stopPlay(){if(raf){cancelAnimationFrame(raf);raf=null;$('#play').classList.remove('on');$('#play').textContent='자동으로 움직이기'}}
 function step(ts){
   const dt=last?Math.min(.05,(ts-last)/1000):0;last=ts;
-  const[lo,hi]=tRange();let t=G.t+dt*(G.v.x1-G.v.x0)/10;
+  const[lo,hi]=tRange();let t=G.t+dt*(G.v.x1-G.v.x0)/10*G.spd;
   if(t>hi) setT(lo,false);else setT(t);
   raf=requestAnimationFrame(step);
 }
+$('#spdseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;G.spd=+b.dataset.s;for(const x of $('#spdseg').children) x.classList.toggle('on',x===b)});
 $('#play').onclick=()=>{if(raf) return stopPlay();last=0;$('#play').classList.add('on');$('#play').textContent='멈추기';raf=requestAnimationFrame(step)};
 
 setPreset(PRESETS.find(q=>q.id==='c2'));setMode('ext');boot();
