@@ -296,6 +296,10 @@ button{cursor:pointer;touch-action:manipulation}
 .mchip i{width:24px;height:6px;border-radius:3px;flex:none}
 .mchip b{font:italic 700 21px 'Times New Roman',serif;min-width:1.1em}
 .mchip span{font-size:14px;color:var(--ink2)}
+.optrow{display:flex;align-items:center;gap:10px}.optrow>span{color:var(--ink2);font-size:15px;min-width:4.2em}
+.tgls{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tgl{flex:1;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;color:var(--ink2)}
+.tgl.on{background:var(--sup);border-color:var(--sup);color:#fff}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .note{font-size:13px;color:var(--ink2);margin:0}
 @media(max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(288px,52svh,558px)}}
@@ -339,6 +343,22 @@ button{cursor:pointer;touch-action:manipulation}
       <div class="seg wrap" id="toolseg"><button data-t="draw" hidden>그리기</button><button data-t="pan">화면 이동</button><button data-t="act" class="on" id="actbtn">구간 이동</button><button data-t="graph">그래프 이동</button><button data-t="axis">x축 이동</button></div>
 
 
+      <div id="extbox">
+        <div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="omax">최댓값</button><button class="tgl on" type="button" data-g="omin">최솟값</button></div></div>
+        <h3>g(t) 그래프</h3>
+        <div class="seg wrap" id="selseg" style="margin-top:8px"><button data-q="off" class="on">끄기</button><button data-q="max">최댓값</button><button data-q="min">최솟값</button><button data-q="a">왼쪽 끝</button><button data-q="b">오른쪽 끝</button></div>
+      </div>
+
+      <div id="intbox">
+        <div class="optrow"><span>표시</span><div class="tgls"><button class="tgl on" type="button" data-g="area">넓이 색칠</button><button class="tgl" type="button" data-g="val">정적분 값</button></div></div>
+        <div class="optrow" style="margin-top:8px"><span>g(t) 그래프</span><div class="tgls"><button class="tgl" type="button" data-g="itrace" id="itbtn">그리기</button></div></div>
+      </div>
+
+      <div id="tracebox">
+        <div class="gdef" id="gdef"></div>
+        <div class="row2" style="margin-top:8px"><button class="btn" id="tfull" type="button">전체 한 번에</button><button class="btn" id="tclear" type="button">g(t) 지우기</button></div>
+      </div>
+
       <div id="ivbox">
         <h3>구간</h3>
         <div class="seg wrap" id="kindseg" style="margin-top:8px"><button data-k="between" hidden>교점 사이</button><button data-k="none">구간 없음</button><button data-k="both" class="on">양 끝 있음</button><button data-k="right">오른쪽 ∞</button><button data-k="left">왼쪽 −∞</button></div>
@@ -357,23 +377,6 @@ button{cursor:pointer;touch-action:manipulation}
             <p class="note" style="margin-top:6px">적은 그대로 양 끝 이름이 돼요. 둘 다 숫자(예: 1, 7/2)면 그 자리로 구간을 옮겨요. 변수나 더하는 값을 누르면 직접 입력은 꺼져요.</p>
           </details>
         </div>
-      </div>
-
-      <div id="extbox">
-        <h3>표시</h3>
-        <div class="tg"><label><input type="checkbox" id="omax" checked>구간의 최댓값</label><label><input type="checkbox" id="omin" checked>구간의 최솟값</label></div>
-        <h3>g(t) 그래프</h3>
-        <div class="seg wrap" id="selseg"><button data-q="off" class="on">끄기</button><button data-q="max">최댓값</button><button data-q="min">최솟값</button><button data-q="a">왼쪽 끝</button><button data-q="b">오른쪽 끝</button></div>
-      </div>
-
-      <div id="intbox">
-        <h3>표시</h3>
-        <div class="tg"><label><input type="checkbox" id="oarea" checked>넓이 색칠</label><label><input type="checkbox" id="oval">정적분 값</label><label><input type="checkbox" id="oitrace">g(t) 그래프 (정적분 값)</label></div>
-      </div>
-
-      <div id="tracebox">
-        <div class="gdef" id="gdef"></div>
-        <div class="row2" style="margin-top:8px"><button class="btn" id="tfull" type="button">전체 한 번에</button><button class="btn" id="tclear" type="button">g(t) 지우기</button></div>
       </div>
 
       <div id="tanbox">
@@ -1746,11 +1749,11 @@ $('#toolseg').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#axseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;G.axis=b.dataset.a;for(const x of $('#axseg').children) x.classList.toggle('on',x===b);req()});
 $('#ogrid').addEventListener('change',e=>{G.grid=e.target.checked;req()});
 $('#selseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b) return;G.q=b.dataset.q;for(const x of $('#selseg').children) x.classList.toggle('on',x===b);renderDef();resetTrace()});
-for(const[id,k]of[['omax','omax'],['omin','omin'],['oarea','area'],['oval','val'],['oslope','slope'],['ocross','cross'],['ocount','count'],['occ','cc'],['oxax','xax'],['oa2val','a2val']]) $('#'+id).addEventListener('change',e=>{G[k]=e.target.checked;req()});
-$('#oitrace').addEventListener('change',e=>{G.itrace=e.target.checked;renderDef();resetTrace()});
+document.querySelectorAll('.tgl').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.g;G[k]=!G[k];b.classList.toggle('on',G[k]);if(k==='itrace'){renderDef();resetTrace()}else req()}));
+for(const[id,k]of[['oslope','slope'],['ocross','cross'],['ocount','count'],['occ','cc'],['oxax','xax'],['oa2val','a2val']]) $('#'+id).addEventListener('change',e=>{G[k]=e.target.checked;req()});
 $('#tfull').onclick=()=>{
   if(G.mode==='ext'&&G.q==='off'){G.q='max';for(const x of $('#selseg').children) x.classList.toggle('on',x.dataset.q==='max');renderDef()}
-  if(G.mode==='int'&&!G.itrace){G.itrace=true;$('#oitrace').checked=true;renderDef()}
+  if(G.mode==='int'&&!G.itrace){G.itrace=true;$('#itbtn').classList.add('on');renderDef()}
   const[lo,hi]=tRange();addTrace(lo,hi);req();
 };
 $('#tclear').onclick=resetTrace;
