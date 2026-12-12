@@ -245,6 +245,17 @@ button{cursor:pointer;touch-action:manipulation}
 .gcard2 svg{width:100%;height:74px;background:var(--bg2);border-radius:9px}
 .gcard2.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .ctl{display:flex;flex-direction:column;gap:12px}
+.gcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.gbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gbar .fnpick{min-height:48px;padding:4px 10px;gap:8px;flex:1 1 260px;max-width:420px}
+.gbar .fnpick svg{width:56px;height:34px}.gbar .fnpick b{font-size:15px}
+.axgrp{display:flex;align-items:center;gap:8px;margin-left:auto}
+.axgrp .seg{padding:3px}.axgrp .seg button{min-height:40px;padding:0 10px;font-size:14px;flex:none}
+.gridtg{display:flex;align-items:center;gap:6px;font-size:14px;min-height:40px;white-space:nowrap}.gridtg input{width:20px;height:20px;accent-color:var(--sup)}
+#mbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 300px}#mbox[hidden]{display:none}
+#mbox .mchips{flex-direction:row;flex-wrap:wrap;gap:6px}
+#mbox .mchip{min-height:42px;padding:4px 10px;gap:6px}#mbox .mchip span{display:none}
+.btn.sm{min-height:42px;padding:4px 10px;font-size:14px}
 .ctl h3{margin:6px 0 0;font-size:15px;color:var(--ink2);font-weight:500}
 .fnpick{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:14px;background:var(--bg);text-align:left;min-height:64px}
 .fnpick svg{width:76px;height:46px;flex:none;background:var(--bg2);border-radius:8px}
@@ -291,6 +302,16 @@ button{cursor:pointer;touch-action:manipulation}
 </style>
 <section id="v-graph" class="view" hidden>
   <div class="band gwrap">
+    <div class="gcol">
+      <div class="gbar">
+        <button class="fnpick" id="fnpick" type="button"><svg id="fnthumb" viewBox="0 0 120 70" preserveAspectRatio="none"></svg><span><small>함수</small><b id="fnname"></b></span><span class="chg">바꾸기</span></button>
+        <div id="mbox" hidden>
+          <div class="mchips" id="mchips"></div>
+          <button class="btn sm" id="madd" type="button">+ 추가</button><button class="btn sm" id="mchg" type="button">바꾸기</button><button class="btn sm" id="mdel" type="button">지우기</button>
+        </div>
+        <div class="axgrp"><div class="seg" id="axseg"><button data-a="xy" class="on">X·Y축</button><button data-a="x">X축만</button><button data-a="none">축 끄기</button></div>
+        <label class="gridtg"><input type="checkbox" id="ogrid" checked>모눈</label></div>
+      </div>
     <div class="fig" id="fig">
       <canvas id="cv" aria-label="함수 그래프"></canvas>
       <div class="ghint" id="ghint"></div>
@@ -302,14 +323,8 @@ button{cursor:pointer;touch-action:manipulation}
         <div id="galbody"></div>
       </div>
     </div>
+    </div>
     <aside class="ctl">
-      <button class="fnpick" id="fnpick" type="button"><svg id="fnthumb" viewBox="0 0 120 70" preserveAspectRatio="none"></svg><span><small>함수</small><b id="fnname"></b></span><span class="chg">바꾸기</span></button>
-      <div id="mbox" hidden>
-        <h3>그래프 (눌러서 고르기)</h3>
-        <div class="mchips" id="mchips" style="margin-top:8px"></div>
-        <div class="row2" style="margin-top:8px"><button class="btn" id="madd" type="button">+ 그래프 추가</button><button class="btn" id="mchg" type="button">고른 그래프 바꾸기</button></div>
-        <button class="btn" id="mdel" type="button" style="width:100%;margin-top:8px">고른 그래프 지우기</button>
-      </div>
       <div id="exprbox" hidden>
         <label class="fx">y =<input id="fx" value="x^3-6x^2+9x+1" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <p class="err" id="fxerr"></p>
@@ -322,9 +337,6 @@ button{cursor:pointer;touch-action:manipulation}
       <h3>손가락으로 끌면</h3>
       <div class="seg wrap" id="toolseg"><button data-t="draw" hidden>그리기</button><button data-t="pan">화면 이동</button><button data-t="act" class="on" id="actbtn">구간 이동</button><button data-t="graph">그래프 이동</button><button data-t="axis">x축 이동</button></div>
 
-      <h3>축</h3>
-      <div class="seg" id="axseg"><button data-a="xy" class="on">X·Y축</button><button data-a="x">X축만</button><button data-a="none">끄기</button></div>
-      <div class="tg"><label><input type="checkbox" id="ogrid" checked>모눈</label></div>
 
       <div id="ivbox">
         <h3>구간</h3>
@@ -966,7 +978,7 @@ const PRESETS=[
   {g:'정규분포',id:'nor',name:'정규분포 곡선',f:x=>Math.exp(-x*x/2)/SQ2PI,v:[-4.2,4.2,-0.12,0.74],L:1,t:-0.5}
 ];
 const G={mode:'ext',pre:PRESETS[0],fn:null,v:{x0:-3,x1:3,y0:-4.5,y1:4.5},L:2,t:0,ox:0,oy:0,c:0,p:1,
-  axis:'xy',grid:true,tool:'act',kind:'both',cust:false,cL:'',cR:'',cNum:false,cNumT:NaN,tk:'on',list:[],sel:0,ord:0,cc:true,xax:false,a2val:true,kindBy:{ext:'both',int:'both',area2:'between'},qx:0,qv:-2,count:true,vr:'t',lo:0,hi:2,loTxt:null,hiTxt:null,pen:false,q:'off',omax:true,omin:true,area:true,val:false,itrace:false,slope:false,cross:true};
+  axis:'xy',grid:true,tool:'act',kind:'both',labR:null,cust:false,cL:'',cR:'',cNum:false,cNumT:NaN,tk:'on',list:[],sel:0,ord:0,cc:true,xax:false,a2val:true,kindBy:{ext:'both',int:'both',area2:'between'},qx:0,qv:-2,count:true,vr:'t',lo:0,hi:2,loTxt:null,hiTxt:null,pen:false,q:'off',omax:true,omin:true,area:true,val:false,itrace:false,slope:false,cross:true};
 try{G.fn=compile($('#fx').value)}catch(e){}
 const N=1500;let HD=new Float64Array(N).fill(NaN),hx0=0,hx1=1,hasHand=false;
 function fHand(x){
@@ -1002,7 +1014,7 @@ function fmtOff(v,txt){
 }
 const cTyped=()=>G.cNum&&Math.abs(G.t-G.cNumT)<1e-9;
 const nameL=()=>G.kind==='left'?'−∞':G.cust?(G.cNum?(cTyped()&&G.cL?G.cL:fmtX(+(G.t+G.lo).toFixed(2))):(G.cL||'?')):G.vr+fmtOff(G.lo,G.loTxt);
-const nameR=()=>G.kind==='right'?'∞':G.cust?(G.cNum?(cTyped()&&G.cR?G.cR:fmtX(+(G.t+G.hi).toFixed(2))):(G.cR||'?')):G.vr+fmtOff(G.hi,G.hiTxt);
+const nameR=()=>G.kind==='right'?'∞':(!G.cust&&G.labR)?G.labR:G.cust?(G.cNum?(cTyped()&&G.cR?G.cR:fmtX(+(G.t+G.hi).toFixed(2))):(G.cR||'?')):G.vr+fmtOff(G.hi,G.hiTxt);
 const varName=()=>G.cust?'t':G.vr;
 const bounds=t=>G.kind==='right'?[t+G.lo,Infinity]:G.kind==='left'?[-Infinity,t+G.hi]:[t+G.lo,t+G.hi];
 const farW=()=>60*(G.v.x1-G.v.x0);
@@ -1027,7 +1039,7 @@ document.addEventListener('touchmove',e=>{if(ptrs.size&&e.cancelable) e.preventD
 let figW=0;
 function fixFig(force){
   const w=innerWidth;if(!force&&w===figW) return;figW=w;
-  const h=innerHeight,fh=w>900?Math.min(738,Math.max(342,(h-140)*.9)):Math.min(558,Math.max(288,h*.52));
+  const h=innerHeight,fh=w>900?Math.min(738,Math.max(320,(h-200)*.9)):Math.min(680,Math.max(320,h*.62));
   $('#fig').style.height=Math.round(fh)+'px';
 }
 fixFig(true);addEventListener('resize',()=>fixFig());addEventListener('orientationchange',()=>setTimeout(()=>fixFig(true),300));
@@ -1470,7 +1482,7 @@ function setPreset(p,keepView){
   if(!keepView){const[x0,x1,y0,y1]=p.v;G.v={x0,x1,y0,y1}}
   G.ox=G.oy=G.c=0;
   const sp=p.v[1]-p.v[0];TSTEP=sp/1000;
-  const u=p.pi?PI/2:1;G.lo=0;G.hi=p.pi?1:2;G.loTxt=G.hiTxt=null;G.hi*=u;
+  G.labR=null;const u=p.pi?PI/2:1;G.lo=0;G.hi=p.pi?1:2;G.loTxt=G.hiTxt=null;G.hi*=u;
   G.t=p.t!=null?p.t:Math.round((p.v[0]+sp*.25)*2)/2;
   G.p=p.v[0]+sp*.3;G.qx=p.v[0]+sp*.5;G.qv=p.v[2]+(p.v[3]-p.v[2])*.18;
   ivUI();
@@ -1570,9 +1582,9 @@ function ivUI(){
   $('#ivshow').textContent=G.kind==='right'?`[ ${nameL()}, ∞ )`:G.kind==='left'?`( −∞, ${nameR()} ]`:`[ ${nameL()}, ${nameR()} ]`;
 }
 function ivChanged(){ivUI();renderDef();syncSlider();resetTrace()}
-$('#varchips').addEventListener('click',e=>{const b=e.target.closest('.nchip');if(!b) return;G.vr=b.dataset.k;G.cust=false;ivChanged()});
+$('#varchips').addEventListener('click',e=>{const b=e.target.closest('.nchip');if(!b) return;G.vr=b.dataset.k;G.cust=false;G.labR=null;ivChanged()});
 function pickOff(side,k){
-  const u=G.pre.pi?PI/2:1,v=k*u;G.cust=false;
+  const u=G.pre.pi?PI/2:1,v=k*u;G.cust=false;G.labR=null;
   if(side==='L'){G.lo=v;G.loTxt=null;if(G.kind==='both'&&G.hi<=G.lo){G.hi=G.lo+u;G.hiTxt=null}}
   else{G.hi=v;G.hiTxt=null;if(G.kind==='both'&&G.hi<=G.lo){G.lo=G.hi-u;G.loTxt=null}}
   ivChanged();
@@ -1599,7 +1611,9 @@ $('#cl').addEventListener('input',customName);$('#cr').addEventListener('input',
 function setLen(v){
   if(!(v>0)) return;
   if(!G.pre.pi) v=Math.max(0.2,Math.round(v*10)/10);
-  G.hi=G.lo+v;G.hiTxt=null;if(G.cNum) G.cNumT=NaN;
+  if(!G.cust&&!G.labR) G.labR=nameR();
+  const keep=cTyped();
+  G.hi=G.lo+v;G.hiTxt=null;if(keep) G.cNumT=G.t;
   ivChanged();
 }
 $('#ilen').addEventListener('change',e=>setLen(parseFloat(e.target.value)));
