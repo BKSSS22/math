@@ -2095,7 +2095,6 @@ hwcv.addEventListener('pointerup',hwUp);hwcv.addEventListener('pointercancel',hw
 function hwOpen(){$('#hw').hidden=false;HW.st=[];HW.res='';$('#hwout').textContent='—';$('#hwerr').textContent='';$('#hwok').disabled=true;requestAnimationFrame(hwSize)}
 function hwClose(){$('#hw').hidden=true;clearTimeout(HW.timer)}
 $('#hwopen').onclick=hwOpen;$('#hwx').onclick=hwClose;
-$('#hw').addEventListener('click',e=>{if(e.target.id==='hw') hwClose()});
 addEventListener('resize',()=>{if(!$('#hw').hidden) hwSize()});
 $('#hwundo').onclick=()=>{HW.st.pop();hwDraw();clearTimeout(HW.timer);HW.timer=setTimeout(hwRecog,200)};
 $('#hwclr').onclick=()=>{HW.st=[];HW.res='';hwDraw();$('#hwout').textContent='—';$('#hwerr').textContent='';$('#hwok').disabled=true};
@@ -2119,13 +2118,13 @@ function hwIsX(a,b,med){
   const lh=LB.y1-LB.y0,rh=RB.y1-RB.y0,ln=L.x.length-1,rn=R.x.length-1;
   const bulgeL=LB.x1-Math.max(L.x[0],L.x[ln]),bulgeR=Math.min(R.x[0],R.x[rn])-RB.x0;
   if(bulgeL<.12*lh||bulgeR<.12*rh) return false;
-  const gap=RB.x0-LB.x1;if(gap>.18*h) return false;
+  const gap=RB.x0-LB.x1;if(gap>.18*h||-gap>.9*Math.min(LB.x1-LB.x0,RB.x1-RB.x0)+.2*h) return false;
   const iL=L.x.indexOf(LB.x1),iR=R.x.indexOf(RB.x0),top=Math.min(LB.y0,RB.y0);
-  const mid=y=>(y-top)/H>.2&&(y-top)/H<.8;
+  const mid=y=>(y-top)/H>.15&&(y-top)/H<.85;
   return mid(L.y[iL])&&mid(R.y[iR]);
 }
 function hwGroups(st){
-  const sh=st.map(s=>Math.max(...s.y)-Math.min(...s.y)).sort((a,b)=>a-b),smed=sh[sh.length>>1]||1;
+  const sh0=st.map(s=>Math.max(...s.y)-Math.min(...s.y)),mx=Math.max(...sh0),sh=sh0.filter(h=>h>=.35*mx).sort((a,b)=>a-b),smed=sh[sh.length>>1]||1;
   // 이어서 그은 두 획이 x 모양이면 먼저 한 글자로 묶기
   const units=[];
   for(let i=0;i<st.length;i++){
@@ -2137,7 +2136,7 @@ function hwGroups(st){
   for(const b of units.map(bb).sort((a,c)=>a.x0-c.x0)){
     const g=gs[gs.length-1];
     if(g&&!g.isx&&!b.isx){const ov=Math.min(g.x1,b.x1)-Math.max(g.x0,b.x0),w=Math.max(4,Math.min(g.x1-g.x0,b.x1-b.x0));
-      const above=b.y1<g.y0+.45*(g.y1-g.y0)&&(b.y1-b.y0)<.8*(g.y1-g.y0)&&b.x1>g.x1;
+      const above=b.y1<g.y0+.45*(g.y1-g.y0)&&(b.y1-b.y0)<.8*(g.y1-g.y0)&&b.x1>g.x1&&b.x0>g.x0+.45*(g.x1-g.x0)&&(b.y1-b.y0)>.25*(g.y1-g.y0);
       if(!above&&(ov>.35*w||(b.x1-b.x0<6&&b.x0<=g.x1+4&&b.x1>=g.x0-4))){g.s.push(...b.s);g.x0=Math.min(g.x0,b.x0);g.x1=Math.max(g.x1,b.x1);g.y0=Math.min(g.y0,b.y0);g.y1=Math.max(g.y1,b.y1);continue}}
     gs.push(b);
   }
@@ -2146,7 +2145,7 @@ function hwGroups(st){
   const runs=[];let ref=null;
   for(const g of gs){
     const big=g.h>=.45*med;
-    const sup=ref&&g.cy<ref.cy-.2*ref.h&&g.y1<ref.y1-.4*ref.h&&g.h<.85*ref.h;
+    const sup=ref&&g.h>=.25*ref.h&&g.cy<ref.cy-.2*ref.h&&g.y1<ref.y1-.4*ref.h&&g.h<.85*ref.h;
     const r=runs[runs.length-1];
     if(r&&r.sup===!!sup) r.g.push(g);else runs.push({sup:!!sup,g:[g]});
     if(!sup&&big) ref=g;
