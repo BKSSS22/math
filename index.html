@@ -284,7 +284,7 @@ button{cursor:pointer;touch-action:manipulation}
 <style>
 .gwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(16px,2vw,28px);align-items:start;-webkit-user-select:none;user-select:none}
 .gwrap input{-webkit-user-select:text;user-select:text}
-.fig{position:relative;height:clamp(342px,calc((100svh - 140px)*.9),738px);overscroll-behavior:contain;touch-action:none;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.fig{position:relative;width:90%;margin-inline:auto;height:clamp(342px,calc((100svh - 140px)*.9),738px);overscroll-behavior:contain;touch-action:none;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ghint{position:absolute;left:12px;top:10px;font-size:13px;color:var(--ink2);background:var(--bg);padding:4px 10px;border-radius:8px;border:1px solid var(--line);pointer-events:none;max-width:calc(100% - 24px)}
 .gcount{position:absolute;left:12px;top:10px;font-size:20px;font-weight:700;color:#fff;background:var(--acc);padding:6px 14px;border-radius:12px;pointer-events:none}
@@ -321,6 +321,14 @@ button{cursor:pointer;touch-action:manipulation}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto;padding:0 8px;white-space:nowrap;font-size:15px}
 .fx{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:500}
+.xpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px;-webkit-user-select:none;user-select:none}
+.xpad button{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:500;touch-action:manipulation;padding:0;line-height:1.05}
+.xpad button:active{background:var(--line)}
+.xpad .xv{font-family:'Times New Roman',serif;font-style:italic;font-size:24px;color:var(--acc);font-weight:700}
+.xpad .op{font-size:24px}.xpad .fn{font-size:15px;background:var(--bg)}
+.xpad .kb{grid-column:span 3;font-size:15px}.xpad .kb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fxshow{margin:8px 0 0;font-size:22px;font-family:'Times New Roman',serif;min-height:1.3em;overflow-wrap:anywhere}
+.fxshow i{color:var(--acc)}
 .fx input{flex:1;font-size:20px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);height:52px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row>span{color:var(--ink2);font-size:15px;min-width:2.6em}
@@ -386,8 +394,18 @@ button{cursor:pointer;touch-action:manipulation}
     </div>
     <aside class="ctl">
       <div id="exprbox" hidden>
-        <label class="fx">y =<input id="fx" value="x^3-6x^2+9x+1" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="fx">y =<input id="fx" value="x^3-6x^2+9x+1" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <p class="fxshow" id="fxshow"></p>
         <p class="err" id="fxerr"></p>
+        <div class="xpad" id="xpad">
+          <button data-i="x" class="xv">x</button><button data-i="^2">□²</button><button data-i="^3">□³</button><button data-i="^">□ⁿ</button><button data-k="bs" class="fn">⌫</button>
+          <button data-i="(">(</button><button data-i=")">)</button><button data-i="|" data-w="|">|□|</button><button data-i="sqrt(" data-w=")">√</button><button data-i="π">π</button>
+          <button data-i="7">7</button><button data-i="8">8</button><button data-i="9">9</button><button data-i="÷" class="op">÷</button><button data-i="sin(" data-w=")" class="fn">sin</button>
+          <button data-i="4">4</button><button data-i="5">5</button><button data-i="6">6</button><button data-i="×" class="op">×</button><button data-i="cos(" data-w=")" class="fn">cos</button>
+          <button data-i="1">1</button><button data-i="2">2</button><button data-i="3">3</button><button data-i="−" class="op">−</button><button data-i="tan(" data-w=")" class="fn">tan</button>
+          <button data-i="0">0</button><button data-i=".">.</button><button data-i="e">e</button><button data-i="+" class="op">+</button><button data-k="ac" class="fn">전체<br>지움</button>
+          <button data-k="l" class="fn">◀</button><button data-k="r" class="fn">▶</button><button data-k="kb" class="fn kb" id="xkb">⌨ 키보드로 치기</button>
+        </div>
       </div>
       <div id="handbox" hidden>
         <p class="note">‘그리기’로 곡선을 그리세요. 같은 x에 다시 그리면 덮어써요. S펜은 언제나 그리기예요.</p>
@@ -1091,8 +1109,36 @@ async function boot(){
 /* ---------- 식 해석 ---------- */
 const NAMES=['asin','acos','atan','sqrt','sin','cos','tan','abs','log','ln','exp','pi','e','x'];
 const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,abs:Math.abs,log:Math.log10,ln:Math.log,exp:Math.exp};
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁽⁾',SUPN='0123456789-+()';
+function normX(src){
+  let s=String(src).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺⁽⁾]+/g,m=>'^('+[...m].map(c=>SUPN[SUPS.indexOf(c)]).join('')+')');
+  s=s.normalize('NFKC').replace(/[·∙•⋅]/g,'*').replace(/[⁄∕]/g,'/').replace(/[–—‐‑−﹣－]/g,'-').replace(/[\[{]/g,'(').replace(/[\]}]/g,')').replace(/[χＸ]/g,'x').replace(/(\d),(\d)/g,'$1.$2');
+  return s;
+}
+function fxPretty(src){
+  let s;try{s=normX(src)}catch(e){return ''}
+  s=s.replace(/^\s*(y|f\(x\))\s*=/i,'').replace(/\s+/g,'');
+  const esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  let o='',i=0;
+  const atom=()=>{ // 지수 한 덩어리
+    if(s[i]==='('){let d=0,j=i;for(;j<s.length;j++){if(s[j]==='(')d++;else if(s[j]===')'){d--;if(!d)break}}const r=s.slice(i+1,j);i=j+1;return r}
+    const m=/^-?[0-9.]+|^-?[a-zπ]+/i.exec(s.slice(i));if(m){i+=m[0].length;return m[0]}return s[i++]||''};
+  while(i<s.length){
+    const c=s[i];
+    if(c==='^'){i++;o+='<sup>'+esc(atom()).replace(/\*/g,'')+'</sup>';continue}
+    if(c==='*'){o+='·';i++;continue}
+    if(c==='-'){o+=' − ';i++;continue}
+    if(c==='+'){o+=' + ';i++;continue}
+    if(c==='/'){o+=' ÷ ';i++;continue}
+    if(/x/i.test(c)&&!/[a-z]/i.test(s[i-1]||'')&&!/[a-z]/i.test(s[i+1]||'')){o+='<i>x</i>';i++;continue}
+    if(s.startsWith('sqrt',i)){o+='√';i+=4;continue}
+    if(s.startsWith('pi',i)){o+='π';i+=2;continue}
+    o+=esc(c);i++;
+  }
+  return o.replace(/^ − /,'−');
+}
 function tok(src){
-  const s=src.toLowerCase().replace(/\s+/g,'').replace(/^(y|f\(x\))=/,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
+  const s=normX(src).toLowerCase().replace(/\s+/g,'').replace(/^(y|f\(x\))=/,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
   const t=[];let i=0;
   while(i<s.length){
     const m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
@@ -1139,7 +1185,7 @@ const PI=Math.PI,SQ2PI=Math.sqrt(2*PI);
 const PRESETS=[
   {g:'직접 만들기',id:'expr',name:'식 직접 입력',v:[-1,6,-2,8]},
   {g:'직접 만들기',id:'hand',name:'손으로 그리기',v:[-4,4,-4,4]},
-  {g:'삼차함수',id:'cm',name:'극소가 x축에 접함',f:x=>x**3-3*x+2,v:[-3.2,3.4,-2.2,6],t:-2.6,len:3},
+  {g:'삼차함수',id:'cm',name:'극소가 x축에 접함',f:x=>x*(x-3)**2,v:[-1.6,4.8,-2.2,6],t:-0.6,len:3},
   {g:'삼차함수',id:'c2',name:'극대·극소 있음',f:x=>x**3-3*x,v:[-3,3,-4.5,4.5]},
   {g:'삼차함수',id:'c2n',name:'극대·극소 있음 (a<0)',f:x=>-(x**3-3*x),v:[-3,3,-4.5,4.5]},
   {g:'삼차함수',id:'ct',name:'극대가 x축에 접함',f:x=>(x+1)**2*(x-2)/2,v:[-2.6,3.1,-3.4,2.6]},
@@ -1541,7 +1587,7 @@ function syncExprBox(){
   if(hd&&G.tool!=='draw'&&!(c.hd&&c.hd.has)) setTool('draw');
   if(!hd&&G.tool==='draw') setTool('act');
   $('#exprbox').hidden=!c||c.pre.id!=='expr';
-  if(c&&c.pre.id==='expr') $('#fx').value=c.src;
+  if(c&&c.pre.id==='expr'){$('#fx').value=c.src;fxShow()}
 }
 function initMulti(){
   if(G.list.length) return;
@@ -1740,7 +1786,7 @@ function setPreset(p,keepView){
   ivUI();
   $('#fnname').textContent=(p.g==='직접 만들기'?'':p.g+' · ')+p.name;
   $('#fnthumb').innerHTML=thumbSVG(p);
-  $('#exprbox').hidden=p.id!=='expr';$('#handbox').hidden=p.id!=='hand';
+  $('#exprbox').hidden=p.id!=='expr';if(p.id==='expr') fxShow();$('#handbox').hidden=p.id!=='hand';
   $('#toolseg [data-t=draw]').hidden=p.id!=='hand';
   if(p.id==='hand') setTool('draw');else if(G.tool==='draw') setTool('act');
   syncSlider();resetTrace();renderDef();hint();
@@ -1804,7 +1850,7 @@ function setMode(m){
   $('#crossbox').hidden=m!=='cross';$('#a2box').hidden=m!=='area2';
   $('#toolseg [data-t=graph]').hidden=mu;if(mu&&G.tool==='graph') setTool('act');
   if(mu){initMulti();renderMList()}
-  else{$('#exprbox').hidden=G.pre.id!=='expr';$('#handbox').hidden=G.pre.id!=='hand';$('#toolseg [data-t=draw]').hidden=G.pre.id!=='hand';if(G.pre.id==='expr') $('#fx').value=G.fnSrc||$('#fx').value}
+  else{$('#exprbox').hidden=G.pre.id!=='expr';$('#handbox').hidden=G.pre.id!=='hand';$('#toolseg [data-t=draw]').hidden=G.pre.id!=='hand';if(G.pre.id==='expr'){$('#fx').value=G.fnSrc||$('#fx').value;fxShow()}}
   ivUI();syncSlider();
   $('#actbtn').textContent=actName();
   $('#ivbox').hidden=m==='tan'||m==='cross';$('#tanbox').hidden=m!=='tan';
@@ -2007,7 +2053,28 @@ $('#tfull').onclick=()=>{
 };
 $('#tclear').onclick=resetTrace;
 $('#clearhand').onclick=()=>{pushUndo();const c=selHand();if(c){c.hd.a.fill(NaN);c.hd.has=false;req();return}HD.fill(NaN);hasHand=false;resetTrace()};
+/* 식 입력 패드 */
+function fxShow(){const v=$('#fx').value;$('#fxshow').innerHTML=v.trim()?'y = '+fxPretty(v):''}
+let fxKb=false;
+function fxPut(ins,wrap=''){
+  const el=$('#fx'),a=el.selectionStart??el.value.length,b=el.selectionEnd??a,v=el.value;
+  el.value=v.slice(0,a)+ins+v.slice(a,b)+wrap+v.slice(b);
+  const c=a+ins.length+(b-a);el.setSelectionRange(c,c);el.dispatchEvent(new Event('input'));
+}
+$('#xpad').addEventListener('pointerdown',e=>{if(e.target.closest('button')) e.preventDefault()});
+$('#xpad').addEventListener('click',e=>{
+  const bt=e.target.closest('button');if(!bt) return;const el=$('#fx');
+  if(!fxKb) el.focus({preventScroll:true});
+  const k=bt.dataset.k,a=el.selectionStart??el.value.length,b=el.selectionEnd??a;
+  if(bt.dataset.i!=null) return fxPut(bt.dataset.i,bt.dataset.w||'');
+  if(k==='bs'){if(a!==b) fxPut('');else if(a>0){const v=el.value;const m=/(sqrt\(|sin\(|cos\(|tan\()$/.exec(v.slice(0,a));const n=m?m[0].length:1,pair=(m||v[a-1]==='(')&&v[a]===')'||v[a-1]==='|'&&v[a]==='|'?1:0;el.value=v.slice(0,a-n)+v.slice(a+pair);el.setSelectionRange(a-n,a-n);el.dispatchEvent(new Event('input'))}}
+  else if(k==='ac'){el.value='';el.dispatchEvent(new Event('input'))}
+  else if(k==='l'){const c=Math.max(0,a-1);el.setSelectionRange(c,c)}
+  else if(k==='r'){const c=Math.min(el.value.length,b+1);el.setSelectionRange(c,c)}
+  else if(k==='kb'){fxKb=!fxKb;bt.classList.toggle('on',fxKb);bt.textContent=fxKb?'⌨ 키보드 닫기':'⌨ 키보드로 치기';el.setAttribute('inputmode',fxKb?'text':'none');el.blur();if(fxKb) setTimeout(()=>el.focus(),30)}
+});
 $('#fx').addEventListener('input',e=>{
+  fxShow();
   if(isMulti()){const c=G.list[G.sel];if(c&&c.pre.id==='expr'){c.src=e.target.value;try{c.fn=compile(c.src);$('#fxerr').textContent=''}catch(err){$('#fxerr').textContent=err.message}}req();return}
   G.fnSrc=e.target.value;
   try{G.fn=compile(e.target.value);$('#fxerr').textContent=''}catch(err){$('#fxerr').textContent=err.message}
