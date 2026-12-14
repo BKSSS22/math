@@ -325,8 +325,9 @@ button{cursor:pointer;touch-action:manipulation}
 .xpad button{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:20px;font-weight:500;touch-action:manipulation;padding:0;line-height:1.05}
 .xpad button:active{background:var(--line)}
 .xpad .xv{font-family:'Times New Roman',serif;font-style:italic;font-size:24px;color:var(--acc);font-weight:700}
-.xpad .op{font-size:24px}.xpad .fn{font-size:15px;background:var(--bg)}
-.xpad .kb{grid-column:span 3;font-size:15px}.xpad .kb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xpad .op{font-size:24px}.xpad .frb{font-size:17px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.15;margin:0 2px}.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px 1px}.frac>span:last-child{padding:1px 3px 0}.xpad .fn{font-size:15px;background:var(--bg)}
+.xpad .kb{grid-column:span 2;font-size:15px}.xpad .s2{grid-column:span 2}.xpad .kb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fxshow{margin:8px 0 0;font-size:22px;font-family:'Times New Roman',serif;min-height:1.3em;overflow-wrap:anywhere}
 .fxshow i{color:var(--acc)}
 .hwopen{width:100%;margin-top:10px;font-size:17px;font-weight:700;border:1.5px solid var(--sup);color:var(--sup)}
@@ -419,13 +420,13 @@ button{cursor:pointer;touch-action:manipulation}
         <p class="err" id="fxerr"></p>
         <button class="btn hwopen" id="hwopen" type="button">✍ 펜슬로 식 쓰기</button>
         <div class="xpad" id="xpad">
-          <button data-i="x" class="xv">x</button><button data-i="^2">□²</button><button data-i="^3">□³</button><button data-i="^">□ⁿ</button><button data-k="bs" class="fn">⌫</button>
+          <button data-i="x" class="xv">x</button><button data-i="^2">□²</button><button data-i="^3">□³</button><button data-i="^4">□⁴</button><button data-i="^">□ⁿ</button>
           <button data-i="(">(</button><button data-i=")">)</button><button data-i="|" data-w="|">|□|</button><button data-i="sqrt(" data-w=")">√</button><button data-i="π">π</button>
-          <button data-i="7">7</button><button data-i="8">8</button><button data-i="9">9</button><button data-i="÷" class="op">÷</button><button data-i="sin(" data-w=")" class="fn">sin</button>
+          <button data-i="7">7</button><button data-i="8">8</button><button data-i="9">9</button><button data-i="(" data-w=")/()" class="frb" aria-label="분수"><span class="frac"><span>□</span><span>□</span></span></button><button data-i="sin(" data-w=")" class="fn">sin</button>
           <button data-i="4">4</button><button data-i="5">5</button><button data-i="6">6</button><button data-i="×" class="op">×</button><button data-i="cos(" data-w=")" class="fn">cos</button>
           <button data-i="1">1</button><button data-i="2">2</button><button data-i="3">3</button><button data-i="−" class="op">−</button><button data-i="tan(" data-w=")" class="fn">tan</button>
-          <button data-i="0">0</button><button data-i=".">.</button><button data-i="e">e</button><button data-i="+" class="op">+</button><button data-k="ac" class="fn">전체<br>지움</button>
-          <button data-k="l" class="fn">◀</button><button data-k="r" class="fn">▶</button><button data-k="kb" class="fn kb" id="xkb">⌨ 키보드로 치기</button>
+          <button data-i="0" class="s2">0</button><button data-i=".">.</button><button data-i="+" class="op">+</button><button data-k="bs" class="fn">⌫</button>
+          <button data-k="l" class="fn">◀</button><button data-k="r" class="fn">▶</button><button data-k="ac" class="fn">전체 지움</button><button data-k="kb" class="fn kb" id="xkb">⌨ 키보드로 치기</button>
         </div>
       </div>
       <div id="handbox" hidden>
@@ -1136,27 +1137,42 @@ function normX(src){
   s=s.normalize('NFKC').replace(/[·∙•⋅]/g,'*').replace(/[⁄∕]/g,'/').replace(/[–—‐‑−﹣－]/g,'-').replace(/[\[{]/g,'(').replace(/[\]}]/g,')').replace(/[χＸ]/g,'x').replace(/(\d),(\d)/g,'$1.$2');
   return s;
 }
-function fxPretty(src){
-  let s;try{s=normX(src)}catch(e){return ''}
-  s=s.replace(/^\s*(y|f\(x\))\s*=/i,'').replace(/\s+/g,'');
-  const esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  let o='',i=0;
-  const atom=()=>{ // 지수 한 덩어리
-    if(s[i]==='('){let d=0,j=i;for(;j<s.length;j++){if(s[j]==='(')d++;else if(s[j]===')'){d--;if(!d)break}}const r=s.slice(i+1,j);i=j+1;return r}
-    const m=/^-?[0-9.]+|^-?[a-zπ]+/i.exec(s.slice(i));if(m){i+=m[0].length;return m[0]}return s[i++]||''};
+function fxLex(s){
+  const W=['sqrt','sin','cos','tan','log','ln','exp','abs','pi'],out=[];let i=0;
   while(i<s.length){
     const c=s[i];
-    if(c==='^'){i++;o+='<sup>'+esc(atom()).replace(/\*/g,'')+'</sup>';continue}
-    if(c==='*'){o+='·';i++;continue}
-    if(c==='-'){o+=' − ';i++;continue}
-    if(c==='+'){o+=' + ';i++;continue}
-    if(c==='/'){o+=' ÷ ';i++;continue}
-    if(/x/i.test(c)&&!/[a-z]/i.test(s[i-1]||'')&&!/[a-z]/i.test(s[i+1]||'')){o+='<i>x</i>';i++;continue}
-    if(s.startsWith('sqrt',i)){o+='√';i+=4;continue}
-    if(s.startsWith('pi',i)){o+='π';i+=2;continue}
-    o+=esc(c);i++;
+    if(/[0-9.]/.test(c)){const m=/^[0-9.]+/.exec(s.slice(i))[0];out.push({t:'n',v:m});i+=m.length;continue}
+    if(c==='('){let d=0,j=i;for(;j<s.length;j++){if(s[j]==='(')d++;else if(s[j]===')'){d--;if(!d)break}}out.push({t:'g',v:s.slice(i+1,j),open:j>=s.length});i=j+1;continue}
+    if(/[a-zπ]/i.test(c)){const w=W.find(w=>s.toLowerCase().startsWith(w,i));if(w){out.push({t:'w',v:w});i+=w.length}else{out.push({t:'w',v:c.toLowerCase()});i++}continue}
+    out.push({t:'o',v:c});i++;
   }
-  return o.replace(/^ − /,'−');
+  return out;
+}
+function fxHtml(s){
+  const A=fxLex(s),out=[],esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const atom=a=>a.t==='n'?a.v:a.t==='g'?'('+fxHtml(a.v)+(a.open?'':')'):a.t==='w'?(a.v==='x'?'<i>x</i>':a.v==='pi'||a.v==='π'?'π':a.v==='sqrt'?'√':a.v==='e'?'<i>e</i>':a.v):esc(a.v);
+  const bare=a=>a.t==='g'&&!a.open?fxHtml(a.v):atom(a);
+  let i=0;
+  const take=()=>{ // 다음 덩어리 (앞의 − 와 뒤의 ^ 포함)
+    let neg='';if(A[i]&&A[i].t==='o'&&A[i].v==='-'){neg='−';i++}
+    const a=A[i++];if(!a) return{h:neg,b:neg};
+    let h=atom(a),b=neg+bare(a);h=neg+h;
+    while(A[i]&&A[i].t==='o'&&A[i].v==='^'){i++;const e=take();h+='<sup>'+e.b+'</sup>';b=h}
+    return{h,b};
+  };
+  while(i<A.length){
+    const a=A[i];
+    if(a.t==='o'&&a.v==='^'){i++;const e=take();if(out.length){const p=out[out.length-1];p.h+='<sup>'+e.b+'</sup>';p.b=p.h}continue}
+    if(a.t==='o'&&a.v==='/'){i++;const d=take(),n=out.pop()||{b:''};out.push({h:`<span class="frac"><span>${n.b}</span><span>${d.b||'□'}</span></span>`,b:''});out[out.length-1].b=out[out.length-1].h;continue}
+    if(a.t==='o'){i++;out.push({h:a.v==='*'?'·':a.v==='-'?' − ':a.v==='+'?' + ':a.v==='='?' = ':esc(a.v)});out[out.length-1].b=out[out.length-1].h;continue}
+    i++;out.push({h:atom(a),b:bare(a)});
+  }
+  return out.map(o=>o.h).join('');
+}
+function fxPretty(src){
+  let s;try{s=normX(src)}catch(e){return ''}
+  s=s.replace(/^\s*(y|f\(x\))\s*=/i,'').replace(/\s+/g,'').replace(/÷/g,'/');
+  return fxHtml(s).replace(/^ − /,'−').replace(/\(\s*\)/g,'(□)');
 }
 function tok(src){
   const s=normX(src).toLowerCase().replace(/\s+/g,'').replace(/^(y|f\(x\))=/,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'pi').replace(/√/g,'sqrt');
@@ -2226,7 +2242,7 @@ $('#xpad').addEventListener('click',e=>{
   if(k==='bs'){if(a!==b) fxPut('');else if(a>0){const v=el.value;const m=/(sqrt\(|sin\(|cos\(|tan\()$/.exec(v.slice(0,a));const n=m?m[0].length:1,pair=(m||v[a-1]==='(')&&v[a]===')'||v[a-1]==='|'&&v[a]==='|'?1:0;el.value=v.slice(0,a-n)+v.slice(a+pair);el.setSelectionRange(a-n,a-n);el.dispatchEvent(new Event('input'))}}
   else if(k==='ac'){el.value='';el.dispatchEvent(new Event('input'))}
   else if(k==='l'){const c=Math.max(0,a-1);el.setSelectionRange(c,c)}
-  else if(k==='r'){const c=Math.min(el.value.length,b+1);el.setSelectionRange(c,c)}
+  else if(k==='r'){const c=Math.min(el.value.length,b+(el.value.startsWith(')/(',b)?3:1));el.setSelectionRange(c,c)}
   else if(k==='kb'){fxKb=!fxKb;bt.classList.toggle('on',fxKb);bt.textContent=fxKb?'⌨ 키보드 닫기':'⌨ 키보드로 치기';el.setAttribute('inputmode',fxKb?'text':'none');el.blur();if(fxKb) setTimeout(()=>el.focus(),30)}
 });
 $('#fx').addEventListener('input',e=>{
