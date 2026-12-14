@@ -381,7 +381,7 @@ button{cursor:pointer;touch-action:manipulation}
 </style>
 <div class="hw" id="hw" hidden>
   <div class="hwbox">
-    <div class="hwtop"><b>S펜으로 식 쓰기</b><span class="hwtip">한 줄로 쓰세요 · 지수는 오른쪽 위에 작게</span><button class="x" id="hwx" type="button" aria-label="닫기">✕</button></div>
+    <div class="hwtop"><b>펜슬로 식 쓰기</b><span class="hwtip">한 줄로 쓰세요 · 지수는 오른쪽 위에 작게</span><button class="x" id="hwx" type="button" aria-label="닫기">✕</button></div>
     <canvas id="hwcv" aria-label="식 쓰는 칸"></canvas>
     <div class="hwres"><span>읽은 식</span><b id="hwout">—</b></div>
     <p class="err" id="hwerr"></p>
@@ -417,7 +417,7 @@ button{cursor:pointer;touch-action:manipulation}
         <label class="fx">y =<input id="fx" value="x^3-6x^2+9x+1" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <p class="fxshow" id="fxshow"></p>
         <p class="err" id="fxerr"></p>
-        <button class="btn hwopen" id="hwopen" type="button">✍ S펜으로 식 쓰기</button>
+        <button class="btn hwopen" id="hwopen" type="button">✍ 펜슬로 식 쓰기</button>
         <div class="xpad" id="xpad">
           <button data-i="x" class="xv">x</button><button data-i="^2">□²</button><button data-i="^3">□³</button><button data-i="^">□ⁿ</button><button data-k="bs" class="fn">⌫</button>
           <button data-i="(">(</button><button data-i=")">)</button><button data-i="|" data-w="|">|□|</button><button data-i="sqrt(" data-w=")">√</button><button data-i="π">π</button>
@@ -429,7 +429,7 @@ button{cursor:pointer;touch-action:manipulation}
         </div>
       </div>
       <div id="handbox" hidden>
-        <p class="note">‘그리기’로 곡선을 그리세요. 같은 x에 다시 그리면 덮어써요. S펜은 언제나 그리기예요.</p>
+        <p class="note">‘그리기’로 곡선을 그리세요. 같은 x에 다시 그리면 덮어써요. 펜슬은 언제나 그리기예요.</p>
         <button class="btn" id="clearhand" type="button" style="margin-top:8px;width:100%">그림 지우기</button>
       </div>
 
@@ -2074,7 +2074,7 @@ $('#tfull').onclick=()=>{
 };
 $('#tclear').onclick=resetTrace;
 $('#clearhand').onclick=()=>{pushUndo();const c=selHand();if(c){c.hd.a.fill(NaN);c.hd.has=false;req();return}HD.fill(NaN);hasHand=false;resetTrace()};
-/* S펜 손글씨 식 인식 */
+/* 펜슬 손글씨 식 인식 */
 const HW={st:[],cur:null,timer:0,res:'',seq:0};
 const hwcv=$('#hwcv'),hwx=hwcv.getContext('2d');
 function hwSize(){const r=hwcv.getBoundingClientRect(),d=devicePixelRatio||1;hwcv.width=Math.round(r.width*d);hwcv.height=Math.round(r.height*d);hwx.setTransform(d,0,0,d,0,0);hwDraw()}
@@ -2101,12 +2101,42 @@ $('#hwundo').onclick=()=>{HW.st.pop();hwDraw();clearTimeout(HW.timer);HW.timer=s
 $('#hwclr').onclick=()=>{HW.st=[];HW.res='';hwDraw();$('#hwout').textContent='—';$('#hwerr').textContent='';$('#hwok').disabled=true};
 $('#hwok').onclick=()=>{if(!HW.res) return;const el=$('#fx');el.value=HW.res;el.dispatchEvent(new Event('input'));hwClose()};
 /* 획 → 글자 묶음 → 기본 줄 / 지수 나누기 */
+/* 두 획으로 쓴 x 알아보기: ╲╱ 엇갈린 대각선, 또는 )( 처럼 등을 맞댄 두 곡선 */
+function hwBox(s){return{x0:Math.min(...s.x),x1:Math.max(...s.x),y0:Math.min(...s.y),y1:Math.max(...s.y)}}
+function hwSegX(p1,p2,p3,p4){const d=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);return d(p1,p2,p3)*d(p1,p2,p4)<0&&d(p3,p4,p1)*d(p3,p4,p2)<0}
+function hwIsX(a,b,med){
+  const A=hwBox(a),B=hwBox(b),ha=A.y1-A.y0,hb=B.y1-B.y0,h=Math.max(ha,hb,1);
+  if(Math.min(ha,hb)<.55*h) return false;
+  const yo=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0);if(yo<.6*Math.min(ha,hb)) return false;
+  const H=Math.max(A.y1,B.y1)-Math.min(A.y0,B.y0);if(med&&H>1.25*med) return false;
+  const n=a.x.length-1,m=b.x.length-1,ea=[[a.x[0],a.y[0]],[a.x[n],a.y[n]]],eb=[[b.x[0],b.y[0]],[b.x[m],b.y[m]]];
+  // 엇갈린 대각선
+  const diag=e=>{const dx=e[1][0]-e[0][0],dy=e[1][1]-e[0][1],L=Math.hypot(dx,dy)||1;return Math.abs(dx)>.3*L&&Math.abs(dy)>.3*L?Math.sign(dx*dy):0};
+  const sa=diag(ea),sb=diag(eb);
+  if(sa&&sb&&sa!==sb&&hwSegX(ea[0],ea[1],eb[0],eb[1])) return true;
+  // 등을 맞댄 두 곡선 )(
+  const[L,R,LB,RB]=A.x0+A.x1<B.x0+B.x1?[a,b,A,B]:[b,a,B,A];
+  const lh=LB.y1-LB.y0,rh=RB.y1-RB.y0,ln=L.x.length-1,rn=R.x.length-1;
+  const bulgeL=LB.x1-Math.max(L.x[0],L.x[ln]),bulgeR=Math.min(R.x[0],R.x[rn])-RB.x0;
+  if(bulgeL<.12*lh||bulgeR<.12*rh) return false;
+  const gap=RB.x0-LB.x1;if(gap>.18*h) return false;
+  const iL=L.x.indexOf(LB.x1),iR=R.x.indexOf(RB.x0),top=Math.min(LB.y0,RB.y0);
+  const mid=y=>(y-top)/H>.2&&(y-top)/H<.8;
+  return mid(L.y[iL])&&mid(R.y[iR]);
+}
 function hwGroups(st){
-  const bb=s=>({s:[s],x0:Math.min(...s.x),x1:Math.max(...s.x),y0:Math.min(...s.y),y1:Math.max(...s.y)});
+  const sh=st.map(s=>Math.max(...s.y)-Math.min(...s.y)).sort((a,b)=>a-b),smed=sh[sh.length>>1]||1;
+  // 이어서 그은 두 획이 x 모양이면 먼저 한 글자로 묶기
+  const units=[];
+  for(let i=0;i<st.length;i++){
+    if(i+1<st.length&&hwIsX(st[i],st[i+1],Math.max(smed,1))){units.push({s:[st[i],st[i+1]],isx:true});i++}
+    else units.push({s:[st[i]],isx:false});
+  }
+  const bb=u=>{const xs=u.s.flatMap(s=>s.x),ys=u.s.flatMap(s=>s.y);return{s:u.s.slice(),isx:u.isx,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}};
   const gs=[];
-  for(const b of st.map(bb).sort((a,c)=>a.x0-c.x0)){
+  for(const b of units.map(bb).sort((a,c)=>a.x0-c.x0)){
     const g=gs[gs.length-1];
-    if(g){const ov=Math.min(g.x1,b.x1)-Math.max(g.x0,b.x0),w=Math.max(4,Math.min(g.x1-g.x0,b.x1-b.x0));
+    if(g&&!g.isx&&!b.isx){const ov=Math.min(g.x1,b.x1)-Math.max(g.x0,b.x0),w=Math.max(4,Math.min(g.x1-g.x0,b.x1-b.x0));
       const above=b.y1<g.y0+.45*(g.y1-g.y0)&&(b.y1-b.y0)<.8*(g.y1-g.y0)&&b.x1>g.x1;
       if(!above&&(ov>.35*w||(b.x1-b.x0<6&&b.x0<=g.x1+4&&b.x1>=g.x0-4))){g.s.push(...b.s);g.x0=Math.min(g.x0,b.x0);g.x1=Math.max(g.x1,b.x1);g.y0=Math.min(g.y0,b.y0);g.y1=Math.max(g.y1,b.y1);continue}}
     gs.push(b);
@@ -2116,7 +2146,7 @@ function hwGroups(st){
   const runs=[];let ref=null;
   for(const g of gs){
     const big=g.h>=.45*med;
-    const sup=ref&&g.cy<ref.cy-.15*ref.h&&g.y1<ref.y1-.3*ref.h&&g.h<.92*ref.h;
+    const sup=ref&&g.cy<ref.cy-.2*ref.h&&g.y1<ref.y1-.4*ref.h&&g.h<.85*ref.h;
     const r=runs[runs.length-1];
     if(r&&r.sup===!!sup) r.g.push(g);else runs.push({sup:!!sup,g:[g]});
     if(!sup&&big) ref=g;
@@ -2144,6 +2174,7 @@ async function hwAsk(reqs){
 const HW_ONE={'×':'x','X':'x','✕':'x','χ':'x','<':'(','>':')','[':'(',']':')','{':'(','}':')','—':'-','–':'-','_':'-','~':'-','−':'-','÷':'/','·':'*','o':'0','O':'0','D':'0','l':'1','I':'1','i':'1','!':'1','z':'2','Z':'2','s':'5','S':'5','b':'6','G':'6','g':'9','q':'9','B':'8','T':'7','t':'+','Y':'y',',':'.'};
 const HW_OK=/^[0-9x()+\-*/.|=y]$/;
 function hwOneChar(cands){
+  for(const c of cands.slice(0,3)){const s=c.replace(/\s/g,'');if(/^(\)\(|><|\}\{|\]\[|×|✕|χ|X|x)$/.test(s)) return 'x'}
   for(const c of cands){const s=c.trim();if(s.length!==1) continue;const m=HW_ONE[s]??s;if(HW_OK.test(m)) return m}
   for(const c of cands){const s=c.trim();if(s.length===1) return s.toLowerCase()}
   return '';
@@ -2165,16 +2196,17 @@ async function hwRecog(){
   const ok=s=>{try{compile(s);return true}catch(e){return false}};
   // 묶음마다 후보: 한 글자씩 읽은 것 / 통째로 읽은 것
   const opts=runs.map(u=>{
-    const one=u.g.map(g=>hwOneChar(cands[g.ri]||[])).join('');
+    const ch=u.g.map(g=>g.isx?'x':hwOneChar(cands[g.ri]||[])),one=ch.join('');
     const whole=[...new Set((cands[u.ri]||[]).map(hwClean).filter(Boolean))];
-    const fit=whole.filter(s=>s.replace(/sqrt|sin|cos|tan|log|exp|abs|pi|ln/g,m=>'#'.repeat(m.length)).length===u.g.length);
-    return [...new Set([...fit.slice(0,2),one,...whole].filter(Boolean))];
+    const fit=whole.filter(s=>s.length===u.g.length&&u.g.every((g,k)=>!g.isx||s[k]==='x'));
+    u.one=one;
+    return [...new Set((u.g.some(g=>g.isx)?[...fit.slice(0,2),one]:[...fit.slice(0,2),one,...whole]).filter(Boolean))];
   });
   const build=pick=>hwExp(runs.map((u,k)=>{const s=opts[k][pick[k]]||'';return u.sup?(/^-?[0-9a-z.]$|^-?\d+$/i.test(s)?'^'+s:'^('+s+')'):s}).join('')).replace(/^(y|f\(x\))=/i,'');
   let pick=runs.map(()=>0),best=build(pick);
   if(!ok(best)){let found=false;
     for(let k=0;k<runs.length&&!found;k++) for(let j=1;j<opts[k].length;j++){const p2=pick.slice();p2[k]=j;const s=build(p2);if(ok(s)){pick=p2;best=s;found=true;break}}
-    if(!found){const p2=runs.map((u,k)=>Math.max(0,opts[k].findIndex(s=>s===u.g.map(g=>hwOneChar(cands[g.ri]||[])).join(''))));const s=build(p2);if(ok(s)) best=s}}
+    if(!found){const p2=runs.map((u,k)=>Math.max(0,opts[k].indexOf(u.one)));const s=build(p2);if(ok(s)) best=s}}
   HW.res=best;$('#hwout').innerHTML=best?fxPretty(best):'—';
   const good=ok(best);$('#hwok').disabled=!good;$('#hwerr').textContent=good?'':'식으로 읽지 못했어요. 조금 더 또박또박 쓰거나 한 획 지우기로 고쳐 보세요.';
 }
