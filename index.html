@@ -1303,7 +1303,7 @@ function gapAt(t,mx){
 }
 function snapT(t){
   if(G.mode!=='ext'||G.kind!=='both'||!(G.omax||G.omin)) return t;
-  const d=14*(G.v.x1-G.v.x0)/W,tol=(G.v.y1-G.v.y0)*.004;let best=null;
+  const d=1.4*(G.v.x1-G.v.x0)/W,tol=(G.v.y1-G.v.y0)*.004;let best=null;
   for(const mx of[true,false]){
     if(mx?!G.omax:!G.omin) continue;
     let bt=t,bg=Infinity;
