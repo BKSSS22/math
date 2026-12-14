@@ -357,7 +357,7 @@ button{cursor:pointer;touch-action:manipulation}
 .tgl.on{background:var(--sup);border-color:var(--sup);color:#fff}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .note{font-size:13px;color:var(--ink2);margin:0}
-@media(max-width:900px){.gwrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(288px,52svh,558px)}}
+@media(max-width:900px),(orientation:portrait){.gwrap{grid-template-columns:minmax(0,1fr)}.fig{height:clamp(288px,52svh,558px)}}
 @media(max-width:600px){.ghint{display:none}}
 </style>
 <section id="v-graph" class="view" hidden>
@@ -1226,10 +1226,10 @@ document.addEventListener('selectstart',e=>{if(lockY!==null) e.preventDefault()}
 for(const ev of['pointerup','pointercancel']) addEventListener(ev,()=>setTimeout(()=>{if(!ptrs.size) unlockScroll()},0));
 document.addEventListener('touchmove',e=>{if(ptrs.size&&e.cancelable) e.preventDefault()},{passive:false});
 /* 그래프 칸 높이: 화면 너비가 바뀔 때(가로·세로 전환)만 다시 계산하고, 스크롤로 주소창이 숨거나 나타나도 그대로 */
-let figW=0;
+let figW=0,figO=null;
 function fixFig(force){
-  const w=innerWidth;if(!force&&w===figW) return;figW=w;
-  const h=innerHeight,fh=w>900?Math.min(738,Math.max(320,(h-200)*.9)):Math.min(680,Math.max(320,h*.62));
+  const w=innerWidth,o=innerWidth>innerHeight;if(!force&&w===figW&&o===figO) return;figW=w;figO=o;
+  const h=innerHeight,wide=w>900&&w>h,fh=wide?Math.min(738,Math.max(320,(h-200)*.9)):Math.min(680,Math.max(320,h*.62));
   $('#fig').style.height=Math.round(fh)+'px';
 }
 fixFig(true);addEventListener('resize',()=>fixFig());addEventListener('orientationchange',()=>setTimeout(()=>fixFig(true),300));
